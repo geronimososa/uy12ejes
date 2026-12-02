@@ -11,6 +11,7 @@ import { centroUruguayo, etiqueta, posicionCompas } from '../logic/compas.js';
 import Compas from './Compas.jsx';
 import Ejes12 from './Ejes12.jsx';
 import Foto from './Foto.jsx';
+import { DESCRIPCION_BASE, descripcionPerfil, tituloPerfil } from '../logic/metaPerfil.js';
 
 const partidos = perfiles.filter((p) => p.tipo === 'partido');
 const referentes = perfiles.filter((p) => p.tipo === 'referente');
@@ -45,10 +46,13 @@ export default function Perfil({ usuario = null }) {
   const perfil = perfiles.find((p) => p.id === id);
 
   useEffect(() => {
-    document.title = perfil ? `${perfil.nombre}: posición en 12 ejes · uy12ejes` : `Perfil no encontrado · uy12ejes`;
+    const meta = document.querySelector('meta[name="description"]');
+    document.title = perfil ? tituloPerfil(perfil) : `Perfil no encontrado · uy12ejes`;
+    if (meta && perfil) meta.content = descripcionPerfil(perfil, etiqueta(perfil.vector, ejes));
     window.scrollTo(0, 0);
     return () => {
       document.title = TITULO_BASE;
+      if (meta) meta.content = DESCRIPCION_BASE;
     };
   }, [perfil]);
 

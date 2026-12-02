@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/r/:codigo", "destination": "/api/r?codigo=:codigo" },
+    { "source": "/perfil/:id", "destination": "/perfil/:id.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
