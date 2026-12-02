@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import afirmaciones from './data/afirmaciones.json';
 import dilemas from './data/dilemas.json';
@@ -20,6 +20,8 @@ const CLAVE_TEST = 'uy12ejes-test';
 const CLAVE_RESULTADO = 'uy12ejes-resultado';
 const CLAVE_RESPUESTAS = 'uy12ejes-respuestas';
 const CLAVE_ELECCIONES = 'uy12ejes-elecciones';
+const SITIO = 'https://uy12ejes.vercel.app';
+const RUTAS_PRIVADAS = ['/r/', '/resultado', '/test/preguntas'];
 const PORID = Object.fromEntries(afirmaciones.map((a) => [a.id, a]));
 
 function leer(clave) {
@@ -97,6 +99,14 @@ export default function App() {
   const [posiciones, setPosiciones] = useState(() => leer(CLAVE_RESULTADO));
   const [respuestasFinales, setRespuestasFinales] = useState(() => leer(CLAVE_RESPUESTAS));
   const [eleccionesFinales, setEleccionesFinales] = useState(() => leer(CLAVE_ELECCIONES));
+
+  useEffect(() => {
+    const enlace = document.querySelector('link[rel="canonical"]');
+    if (!enlace) return;
+    const privada = RUTAS_PRIVADAS.some((ruta) => pathname.startsWith(ruta));
+    const limpia = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+    enlace.href = SITIO + (privada ? '/' : limpia);
+  }, [pathname]);
 
   function actualizarTest(nuevo) {
     setTest(nuevo);
