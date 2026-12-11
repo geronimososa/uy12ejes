@@ -2,6 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://uy12ejes.vercel.app/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
   <url><loc>https://uy12ejes.vercel.app/test</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://uy12ejes.vercel.app/personalidades</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://uy12ejes.vercel.app/ideologias</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://uy12ejes.vercel.app/partidos</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://uy12ejes.vercel.app/privacidad</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://uy12ejes.vercel.app/creditos</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://uy12ejes.vercel.app/comparar</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>

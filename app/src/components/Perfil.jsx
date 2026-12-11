@@ -11,7 +11,7 @@ import { centroUruguayo, etiqueta, posicionCompas } from '../logic/compas.js';
 import Compas from './Compas.jsx';
 import Ejes12 from './Ejes12.jsx';
 import Foto from './Foto.jsx';
-import { DESCRIPCION_BASE, descripcionPerfil, tituloPerfil } from '../logic/metaPerfil.js';
+import { DESCRIPCION_BASE, aplicarMeta, descripcionPerfil, tituloPerfil } from '../logic/metaPerfil.js';
 
 const partidos = perfiles.filter((p) => p.tipo === 'partido');
 const referentes = perfiles.filter((p) => p.tipo === 'referente');
@@ -24,7 +24,6 @@ const auditoria = {
 };
 const nombreEje = Object.fromEntries(ejes.map((e) => [e.id, e.nombre]));
 const TIPO = { partido: 'Partido', referente: 'Personalidad', ideologia: 'Ideología' };
-const TITULO_BASE = 'uy12ejes · Test político uruguayo de 12 ejes';
 
 function Cercano({ fila }) {
   return (
@@ -46,14 +45,10 @@ export default function Perfil({ usuario = null }) {
   const perfil = perfiles.find((p) => p.id === id);
 
   useEffect(() => {
-    const meta = document.querySelector('meta[name="description"]');
-    document.title = perfil ? tituloPerfil(perfil) : `Perfil no encontrado · uy12ejes`;
-    if (meta && perfil) meta.content = descripcionPerfil(perfil, etiqueta(perfil.vector, ejes));
     window.scrollTo(0, 0);
-    return () => {
-      document.title = TITULO_BASE;
-      if (meta) meta.content = DESCRIPCION_BASE;
-    };
+    return perfil
+      ? aplicarMeta(tituloPerfil(perfil), descripcionPerfil(perfil, etiqueta(perfil.vector, ejes)))
+      : aplicarMeta('Perfil no encontrado · uy12ejes', DESCRIPCION_BASE);
   }, [perfil]);
 
   if (!perfil) {

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { rankear, tieneDato } from '../src/logic/calculo.js';
 import { etiqueta } from '../src/logic/compas.js';
-import { descripcionPerfil, tituloPerfil } from '../src/logic/metaPerfil.js';
+import { PAGINAS, descripcionPerfil, tituloPerfil } from '../src/logic/metaPerfil.js';
 
 const SITIO = 'https://uy12ejes.vercel.app';
 const raiz = path.resolve(import.meta.dirname, '..');
@@ -59,11 +59,8 @@ const base = fs.readFileSync(path.join(raiz, 'dist/index.html'), 'utf8');
 const carpeta = path.join(raiz, 'dist/perfil');
 fs.mkdirSync(carpeta, { recursive: true });
 
-for (const perfil of perfiles) {
-  const textoEtiqueta = etiqueta(perfil.vector, ejes);
-  const titulo = tituloPerfil(perfil);
-  const descripcion = descripcionPerfil(perfil, textoEtiqueta);
-  const url = `${SITIO}/perfil/${perfil.id}`;
+function armar(ruta, titulo, descripcion, cuerpo) {
+  const url = `${SITIO}${ruta}`;
   const cambios = {
     description: descripcion,
     'og:url': url,
@@ -75,9 +72,36 @@ for (const perfil of perfiles) {
     .reduce((texto, [clave, valor]) => cambiarMeta(texto, clave, valor), base)
     .replace(/<title>[^<]*<\/title>/, `<title>${escapar(titulo)}</title>`)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
-    .replace('<div id="root"></div>', `<div id="root">${contenido(perfil, textoEtiqueta)}</div>`);
-  fs.writeFileSync(path.join(carpeta, `${perfil.id}.html`), html);
+    .replace('<div id="root"></div>', `<div id="root">${cuerpo}</div>`);
+  fs.writeFileSync(path.join(raiz, 'dist', `${ruta.slice(1)}.html`), html);
+}
+
+for (const perfil of perfiles) {
+  const textoEtiqueta = etiqueta(perfil.vector, ejes);
+  armar(`/perfil/${perfil.id}`, tituloPerfil(perfil), descripcionPerfil(perfil, textoEtiqueta), contenido(perfil, textoEtiqueta));
+}
+
+function listado(lista) {
+  return `<ul>${lista.map((p) => `<li><a href="/perfil/${p.id}">${escapar(p.nombre)}</a>: ${escapar(etiqueta(p.vector, ejes))}. ${escapar(p.descripcion)}</li>`).join('')}</ul>`;
+}
+
+const SECCIONES = {
+  personalidades: { titulo: `${referentes.length} referentes de la política uruguaya`, lista: referentes },
+  ideologias: { titulo: 'Ideologías por espectro', lista: perfiles.filter((p) => p.tipo === 'ideologia') },
+  partidos: { titulo: 'Los partidos con bancas en Diputados', lista: [...partidos].sort((a, b) => b.bancas - a.bancas) },
+};
+
+for (const [clave, seccion] of Object.entries(SECCIONES)) {
+  const cuerpo = [
+    '<main class="contenedor pagina">',
+    `<h1>${escapar(seccion.titulo)}</h1>`,
+    `<p class="bajada">${escapar(PAGINAS[clave].descripcion)}</p>`,
+    listado(seccion.lista),
+    '<p><a href="/test">Hacer el test</a> · <a href="/">Volver al inicio</a></p>',
+    '</main>',
+  ].join('');
+  armar(`/${clave}`, PAGINAS[clave].titulo, PAGINAS[clave].descripcion, cuerpo);
 }
 
 fs.copyFileSync(path.join(raiz, 'dist/index.html'), path.join(raiz, 'dist/404.html'));
-console.log(`Prerender: ${perfiles.length} perfiles en dist/perfil/`);
+console.log(`Prerender: ${perfiles.length} perfiles y ${Object.keys(SECCIONES).length} secciones`);

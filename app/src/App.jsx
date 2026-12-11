@@ -12,6 +12,8 @@ import Dilema from './components/Dilema.jsx';
 import Resultado from './components/Resultado.jsx';
 import Creditos from './components/Creditos.jsx';
 import Privacidad from './components/Privacidad.jsx';
+import Pie from './components/Pie.jsx';
+import { PaginaIdeologias, Partidos, Personalidades } from './components/Secciones.jsx';
 
 const Perfil = lazy(() => import('./components/Perfil.jsx'));
 const Comparar = lazy(() => import('./components/Comparar.jsx'));
@@ -272,10 +274,14 @@ export default function App() {
         <Route path="/r/:codigo" element={<main className="contenedor"><ResultadoCompartido /></main>} />
         <Route path="/perfil/:id" element={<main className="contenedor"><Suspense fallback={<p className="nota">Cargando...</p>}><Perfil usuario={posiciones} /></Suspense></main>} />
         <Route path="/comparar/:a?/:b?" element={<main className="contenedor"><Suspense fallback={<p className="nota">Cargando...</p>}><Comparar /></Suspense></main>} />
+        <Route path="/personalidades" element={<Personalidades />} />
+        <Route path="/ideologias" element={<PaginaIdeologias />} />
+        <Route path="/partidos" element={<Partidos />} />
         <Route path="/creditos" element={<main className="contenedor"><Creditos /></main>} />
         <Route path="/privacidad" element={<main className="contenedor"><Privacidad /></main>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      {pathname.startsWith('/test') ? null : <Pie />}
     </>
   );
 }

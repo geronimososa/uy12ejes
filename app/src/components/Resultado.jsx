@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import ejes from '../data/ejes.json';
 import perfiles from '../data/perfiles.json';
 import afirmaciones from '../data/afirmaciones.json';
@@ -20,6 +20,12 @@ const ideologias = perfiles.filter((p) => p.tipo === 'ideologia');
 const legisladores = perfiles.filter((p) => p.legislador);
 const porId = Object.fromEntries(perfiles.map((p) => [p.id, p]));
 const nombreEje = Object.fromEntries(ejes.map((e) => [e.id, e.nombre]));
+const PESTANAS = [
+  { id: 'ejes', texto: 'Ejes' },
+  { id: 'partidos', texto: 'Partidos' },
+  { id: 'referentes', texto: 'Referentes' },
+  { id: 'ideologias', texto: 'Ideologías' },
+];
 const textoRespuesta = Object.fromEntries(RESPUESTAS.filter((r) => r.valor !== null).map((r) => [r.valor, r.texto]));
 
 function motivosDe(eje, posicion, respuestas) {
@@ -65,11 +71,21 @@ export default function Resultado({ posiciones, respuestas = null, faltantes = 0
   const rankingIdeologias = rankear(posiciones, ideologias);
   const menosAfin = rankingReferentes[rankingReferentes.length - 1];
   const historica = figuraHistorica(rankingReferentes);
+  const [parametros] = useSearchParams();
+  const pestanas = parametros.get('vista') === 'pestanas';
+  const [activa, setActiva] = useState('ejes');
+  const bloques = bloquesDe({ posiciones, respuestas, compartido, rankingPartidos, rankingReferentes, rankingIdeologias, historica, menosAfin });
 
   const enlace = `${window.location.origin}/r/${codificar(posiciones)}`;
   const mejor = rankingReferentes[0];
   const textoCompartir = `Me salió ${etiqueta(posiciones, ejes)} en uy12ejes y me parezco ${mejor.porcentaje} % a ${mejor.perfil.nombre}. ¿Y vos? ${enlace}`;
   const textoCodificado = encodeURIComponent(textoCompartir);
+
+  function elegirPestana(id) {
+    setActiva(id);
+    const ancla = document.getElementById('detalle');
+    if (ancla && ancla.getBoundingClientRect().top < 0) ancla.scrollIntoView();
+  }
 
   async function copiar() {
     try {
@@ -124,6 +140,54 @@ export default function Resultado({ posiciones, respuestas = null, faltantes = 0
         </div>
       </div>
 
+      {pestanas ? (
+        <>
+          <div id="detalle" className="ancla-detalle" />
+          <div className="pestanas" role="tablist" aria-label="Detalle del resultado">
+            {PESTANAS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                role="tab"
+                id={`pestana-${p.id}`}
+                aria-selected={activa === p.id}
+                aria-controls={`panel-${p.id}`}
+                className={activa === p.id ? 'activa' : ''}
+                onClick={() => elegirPestana(p.id)}
+              >
+                {p.texto}
+              </button>
+            ))}
+          </div>
+          <div className="panel" role="tabpanel" id={`panel-${activa}`} aria-labelledby={`pestana-${activa}`}>
+            {bloques[activa]}
+          </div>
+        </>
+      ) : (
+        <>
+          {bloques.ejes}
+          {bloques.partidos}
+          {bloques.referentes}
+          {bloques.ideologias}
+        </>
+      )}
+
+      <div className="acciones">
+        <button type="button" className="principal" onClick={onReiniciar}>{compartido ? "Hacer mi propio test" : "Hacer el test de nuevo"}</button>
+      </div>
+
+      <h2>Nota metodológica</h2>
+      <p className="nota">
+        uy12ejes es una herramienta para explorar ideas, no un instrumento científico. Un porcentaje alto de afinidad significa que tus respuestas se parecen a un perfil, no que pertenezcas a un partido o debas votarlo. Las ubicaciones de partidos y referentes son <strong>estimaciones</strong> basadas en votos, leyes y declaraciones públicas, todavía en revisión. {AVISO_ACTUALIZACION}
+      </p>
+    </section>
+  );
+}
+
+function bloquesDe({ posiciones, respuestas, compartido, rankingPartidos, rankingReferentes, rankingIdeologias, historica, menosAfin }) {
+  return {
+    ejes: (
+      <>
       <h2>Tus 12 ejes</h2>
       <div className="leyenda">
         <span><i className="l-mayoritario" /> Mayoritario</span>
@@ -143,32 +207,33 @@ export default function Resultado({ posiciones, respuestas = null, faltantes = 0
           motivos={respuestas && !compartido ? motivosDe(eje.id, posiciones[eje.id], respuestas) : null}
         />
       ))}
-
-      <h2>Partidos</h2>
-      <ol className="lista">{rankingPartidos.map((fila) => <Afinidad key={fila.perfil.id} fila={fila} />)}</ol>
-
-      <h2>Referentes más afines</h2>
-      <ol className="lista">{rankingReferentes.slice(0, 5).map((fila) => <Afinidad key={fila.perfil.id} fila={fila} />)}</ol>
-      <h3>Figura histórica más afín</h3>
-      {historica ? (
-        <ol className="lista"><Afinidad fila={historica} /></ol>
-      ) : (
-        <p className="nota">Ninguna figura histórica llega al {AFINIDAD_HISTORICA_MINIMA} % de afinidad con tus respuestas.</p>
-      )}
-      <h3>El menos afín</h3>
-      <ol className="lista"><Afinidad fila={menosAfin} /></ol>
-
-      <h2>Ideologías más afines</h2>
-      <ol className="lista">{rankingIdeologias.slice(0, 3).map((fila) => <Afinidad key={fila.perfil.id} fila={fila} />)}</ol>
-
-      <div className="acciones">
-        <button type="button" className="principal" onClick={onReiniciar}>{compartido ? "Hacer mi propio test" : "Hacer el test de nuevo"}</button>
-      </div>
-
-      <h2>Nota metodológica</h2>
-      <p className="nota">
-        uy12ejes es una herramienta para explorar ideas, no un instrumento científico. Un porcentaje alto de afinidad significa que tus respuestas se parecen a un perfil, no que pertenezcas a un partido o debas votarlo. Las ubicaciones de partidos y referentes son <strong>estimaciones</strong> basadas en votos, leyes y declaraciones públicas, todavía en revisión. {AVISO_ACTUALIZACION}
-      </p>
-    </section>
-  );
+      </>
+    ),
+    partidos: (
+      <>
+        <h2>Partidos</h2>
+        <ol className="lista">{rankingPartidos.map((fila) => <Afinidad key={fila.perfil.id} fila={fila} />)}</ol>
+      </>
+    ),
+    referentes: (
+      <>
+        <h2>Referentes más afines</h2>
+        <ol className="lista">{rankingReferentes.slice(0, 5).map((fila) => <Afinidad key={fila.perfil.id} fila={fila} />)}</ol>
+        <h3>Figura histórica más afín</h3>
+        {historica ? (
+          <ol className="lista"><Afinidad fila={historica} /></ol>
+        ) : (
+          <p className="nota">Ninguna figura histórica llega al {AFINIDAD_HISTORICA_MINIMA} % de afinidad con tus respuestas.</p>
+        )}
+        <h3>El menos afín</h3>
+        <ol className="lista"><Afinidad fila={menosAfin} /></ol>
+      </>
+    ),
+    ideologias: (
+      <>
+        <h2>Ideologías más afines</h2>
+        <ol className="lista">{rankingIdeologias.slice(0, 3).map((fila) => <Afinidad key={fila.perfil.id} fila={fila} />)}</ol>
+      </>
+    ),
+  };
 }

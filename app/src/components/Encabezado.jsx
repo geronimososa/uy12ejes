@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 
 const CLAVE_TEMA = 'uy12ejes-tema';
 
@@ -8,16 +9,34 @@ function temaActual() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-const SECCIONES = [
+const ANCLAS = [
   { id: 'como-funciona', texto: 'Cómo funciona' },
   { id: 'ejes', texto: 'Los 12 ejes' },
-  { id: 'ideologias', texto: 'Ideologías' },
-  { id: 'personalidades', texto: 'Personalidades' },
-  { id: 'partidos', texto: 'Partidos' },
+];
+
+const PAGINAS = [
+  { ruta: '/personalidades', texto: 'Personalidades' },
+  { ruta: '/ideologias', texto: 'Ideologías' },
+  { ruta: '/partidos', texto: 'Partidos' },
 ];
 
 export default function Encabezado({ onNavegar, onComenzar }) {
   const [tema, setTema] = useState(temaActual);
+  const [abierto, setAbierto] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (!abierto) return undefined;
+    function alTeclear(evento) {
+      if (evento.key === 'Escape') setAbierto(false);
+    }
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, [abierto]);
+
+  useEffect(() => {
+    setAbierto(false);
+  }, [pathname]);
 
   function cambiarTema() {
     const nuevo = tema === 'dark' ? 'light' : 'dark';
@@ -30,17 +49,24 @@ export default function Encabezado({ onNavegar, onComenzar }) {
     }
   }
 
+  function irAncla(evento, id) {
+    evento.preventDefault();
+    setAbierto(false);
+    onNavegar(id);
+  }
+
   return (
-    <header className="encabezado">
+    <header className={`encabezado${abierto ? ' menu-abierto' : ''}`}>
       <div className="encabezado-interior">
-        <button type="button" className="marca" onClick={() => onNavegar('arriba')}>
+        <button type="button" className="marca" onClick={() => onNavegar('arriba')} aria-label="uy12ejes, ir al inicio">
           <span className="marca-uy">uy</span><span className="marca-12">12</span>ejes
         </button>
-        <nav className="menu" aria-label="Secciones">
-          {SECCIONES.map((s) => (
-            <a key={s.id} href={`#${s.id}`} onClick={(e) => { e.preventDefault(); onNavegar(s.id); }}>
-              {s.texto}
-            </a>
+        <nav className="menu" id="menu-principal" aria-label="Secciones">
+          {ANCLAS.map((a) => (
+            <a key={a.id} href={`/#${a.id}`} onClick={(e) => irAncla(e, a.id)}>{a.texto}</a>
+          ))}
+          {PAGINAS.map((p) => (
+            <NavLink key={p.ruta} to={p.ruta} onClick={() => setAbierto(false)}>{p.texto}</NavLink>
           ))}
         </nav>
         <button
@@ -56,8 +82,24 @@ export default function Encabezado({ onNavegar, onComenzar }) {
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor" /></svg>
           )}
         </button>
-        <button type="button" className="boton boton-amarillo" onClick={onComenzar}>
+        <button type="button" className="boton boton-amarillo boton-comenzar" onClick={onComenzar}>
           Comenzar <span aria-hidden="true">→</span>
+        </button>
+        <button
+          type="button"
+          className="abrir-menu"
+          aria-expanded={abierto}
+          aria-controls="menu-principal"
+          aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
+          onClick={() => setAbierto((prev) => !prev)}
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            {abierto ? (
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            ) : (
+              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            )}
+          </svg>
         </button>
       </div>
     </header>

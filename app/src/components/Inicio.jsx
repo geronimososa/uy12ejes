@@ -1,25 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ejes from '../data/ejes.json';
-import perfiles from '../data/perfiles.json';
 import { figuraHistorica, rankear } from '../logic/calculo.js';
 import { etiqueta } from '../logic/compas.js';
+import { agruparPorEspectro } from '../logic/espectros.js';
 import EjesInicio from './EjesInicio.jsx';
 import Foto from './Foto.jsx';
-import Ideologias from './Ideologias.jsx';
-import { REPOSITORIO } from './Privacidad.jsx';
+import { ideologias, partidos, partidosPorBancas, referentes } from './Secciones.jsx';
 import { AVISO_ACTUALIZACION } from '../data/actualizacion.js';
 import TarjetaResultado from './TarjetaResultado.jsx';
-
-const partidos = perfiles.filter((p) => p.tipo === 'partido');
-const referentes = perfiles.filter((p) => p.tipo === 'referente');
-const ideologias = perfiles.filter((p) => p.tipo === 'ideologia');
-
-const GRUPOS = [
-  ...partidos.map((p) => ({ id: p.id, nombre: p.nombre })),
-  { id: 'otros-partidos', nombre: 'Otros partidos' },
-  { id: 'independientes', nombre: 'Independientes, organizaciones y figuras sin partido' },
-];
 
 const EJEMPLOS = ['orsi', 'lacalle-pou'].map((id) => {
   const persona = referentes.find((r) => r.id === id);
@@ -33,6 +22,11 @@ const EJEMPLOS = ['orsi', 'lacalle-pou'].map((id) => {
     historica: figuraHistorica(rankingReferentes),
   };
 });
+
+const CARAS = ['orsi', 'lacalle-pou', 'mujica', 'sanguinetti', 'manini', 'cosse', 'ojeda']
+  .map((id) => referentes.find((r) => r.id === id))
+  .filter(Boolean);
+const ESPECTROS = agruparPorEspectro(ideologias);
 
 const SEGUNDOS_POR_EJEMPLO = 7;
 
@@ -78,22 +72,40 @@ function Ejemplo() {
   );
 }
 
-function Tarjeta({ perfil, extra }) {
+function Explorar() {
   return (
-    <li>
-      <Link className="tarjeta-perfil" to={`/perfil/${perfil.id}`}>
-        <div className="tarjeta-perfil-cabeza">
-          <Foto perfil={perfil} tamano={52} />
-          <strong>{perfil.nombre}</strong>
-        </div>
-        <span className="tarjeta-region">{etiqueta(perfil.vector, ejes)}</span>
-        <p>{perfil.descripcion}</p>
-        {Object.values(perfil.vector).some((v) => v === null) ? (
-          <p className="tarjeta-nota">Ubicado en {Object.values(perfil.vector).filter((v) => v !== null).length} de 12 ejes: en el resto no tenía posición en su época.</p>
-        ) : null}
-        {extra ? <p className="tarjeta-extra">{extra}</p> : null}
-      </Link>
-    </li>
+    <ul className="explorar">
+      <li>
+        <Link className="explorar-tarjeta" to="/personalidades">
+          <div className="explorar-caras" aria-hidden="true">
+            {CARAS.map((r) => <Foto key={r.id} perfil={r} tamano={44} />)}
+          </div>
+          <h3>Personalidades</h3>
+          <p>{referentes.length} referentes, de Artigas a Orsi, ubicados en los 12 ejes.</p>
+          <span className="explorar-ir">Ver todas <span aria-hidden="true">→</span></span>
+        </Link>
+      </li>
+      <li>
+        <Link className="explorar-tarjeta" to="/ideologias">
+          <div className="explorar-espectro" aria-hidden="true">
+            {ESPECTROS.map((g) => <span key={g.id} style={{ flexGrow: g.miembros.length, background: g.color }} />)}
+          </div>
+          <h3>Ideologías</h3>
+          <p>{ideologias.length} tradiciones en {ESPECTROS.length} espectros: del batllismo al libertarismo.</p>
+          <span className="explorar-ir">Ver todas <span aria-hidden="true">→</span></span>
+        </Link>
+      </li>
+      <li>
+        <Link className="explorar-tarjeta" to="/partidos">
+          <div className="explorar-caras explorar-logos" aria-hidden="true">
+            {partidosPorBancas.map((p) => <Foto key={p.id} perfil={p} tamano={44} />)}
+          </div>
+          <h3>Partidos</h3>
+          <p>Los {partidos.length} partidos con bancas en Diputados y dónde se ubica cada uno.</p>
+          <span className="explorar-ir">Ver todos <span aria-hidden="true">→</span></span>
+        </Link>
+      </li>
+    </ul>
   );
 }
 
@@ -141,6 +153,13 @@ export default function Inicio({ onComenzar, onNavegar, enCurso, onContinuar }) 
         <p className="nota">Tus respuestas no salen de tu navegador. Las ubicaciones de partidos, referentes e ideologías salen de responder el mismo test, a partir de sus votos, programas y declaraciones públicas. {AVISO_ACTUALIZACION}</p>
       </section>
 
+      <section className="seccion" id="explorar">
+        <p className="sobretitulo">Explorá</p>
+        <h2>¿Dónde está cada uno?</h2>
+        <p className="bajada">Partidos, referentes e ideologías respondieron el mismo test. Mirá dónde quedó cada uno antes o después de hacerlo vos.</p>
+        <Explorar />
+      </section>
+
       <section className="seccion" id="ejes">
         <p className="sobretitulo">Los 12 ejes</p>
         <h2>Doce preguntas de fondo, medidas por separado</h2>
@@ -149,54 +168,12 @@ export default function Inicio({ onComenzar, onNavegar, enCurso, onContinuar }) 
         <EjesInicio />
       </section>
 
-      <section className="seccion" id="ideologias">
-        <p className="sobretitulo">Ideologías</p>
-        <h2>Ideologías por espectro</h2>
-        <p className="bajada">Tradiciones uruguayas y corrientes universales, ubicadas en el compás con las mismas 120 afirmaciones del test.</p>
-        <Ideologias ideologias={ideologias} />
-      </section>
-
-      <section className="seccion" id="personalidades">
-        <p className="sobretitulo">Personalidades</p>
-        <h2>{referentes.length} referentes de la política uruguaya</h2>
-        <p className="bajada">Agrupados por partido. Las figuras históricas se ubican por las posiciones de su época.</p>
-        {GRUPOS.map((g) => {
-          const miembros = referentes.filter((r) => r.grupo === g.id);
-          if (miembros.length === 0) return null;
-          return (
-            <div key={g.id} className="grupo">
-              <h3 className="subtitulo-grupo">{g.nombre} <span className="cantidad">{miembros.length}</span></h3>
-              <ul className="grilla">
-                {miembros.map((r) => <Tarjeta key={r.id} perfil={r} />)}
-              </ul>
-            </div>
-          );
-        })}
-      </section>
-
-      <section className="seccion" id="partidos">
-        <p className="sobretitulo">Partidos políticos</p>
-        <h2>Los partidos con bancas en Diputados (2025-2030)</h2>
-        <ul className="grilla">
-          {[...partidos].sort((a, b) => b.bancas - a.bancas).map((p) => (
-            <Tarjeta key={p.id} perfil={p} extra={`${p.bancas} ${p.bancas === 1 ? 'banca' : 'bancas'} de 99`} />
-          ))}
-        </ul>
-      </section>
-
       <section className="cierre">
         <h2>¿Dónde estás parado vos?</h2>
         <button type="button" className="boton boton-amarillo boton-grande" onClick={onComenzar}>
           Descubrir mi perfil <span aria-hidden="true">→</span>
         </button>
       </section>
-
-      <footer className="pie">
-        <p><strong>uy12ejes</strong> es una herramienta para explorar ideas, no un instrumento científico. Inspirado en tests multieje como 12 Axes y Political Compass. Ubicaciones en revisión: si ves un error, avisanos.</p>
-        <p className="pie-actualizacion">{AVISO_ACTUALIZACION}</p>
-        <p className="pie-validacion">Validación externa: las posiciones de los partidos se contrastaron con la Chapel Hill Expert Survey América Latina 2020, una encuesta académica a 160 expertos (Martínez-Gallardo, de la Cerda, Hartlyn, Hooghe, Marks y Bakker, 2022, <cite>Party Politics</cite>). En las dimensiones comparables, la correlación con las ubicaciones de uy12ejes llega a 0,98. <a href={`${REPOSITORIO}#validación-externa-chapel-hill-expert-survey`} target="_blank" rel="noreferrer">Ver la metodología y los resultados</a>.</p>
-        <p className="pie-enlaces"><Link to="/privacidad">Privacidad</Link><Link to="/creditos">Créditos de las imágenes</Link><a href={REPOSITORIO} target="_blank" rel="noreferrer">Código fuente en GitHub</a></p>
-      </footer>
     </div>
   );
 }
