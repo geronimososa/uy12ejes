@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import ejes from '../data/ejes.json';
 import perfiles from '../data/perfiles.json';
 import afirmaciones from '../data/afirmaciones.json';
@@ -71,8 +71,6 @@ export default function Resultado({ posiciones, respuestas = null, faltantes = 0
   const rankingIdeologias = rankear(posiciones, ideologias);
   const menosAfin = rankingReferentes[rankingReferentes.length - 1];
   const historica = figuraHistorica(rankingReferentes);
-  const [parametros] = useSearchParams();
-  const pestanas = parametros.get('vista') === 'pestanas';
   const [activa, setActiva] = useState('ejes');
   const bloques = bloquesDe({ posiciones, respuestas, compartido, rankingPartidos, rankingReferentes, rankingIdeologias, historica, menosAfin });
 
@@ -140,37 +138,26 @@ export default function Resultado({ posiciones, respuestas = null, faltantes = 0
         </div>
       </div>
 
-      {pestanas ? (
-        <>
-          <div id="detalle" className="ancla-detalle" />
-          <div className="pestanas" role="tablist" aria-label="Detalle del resultado">
-            {PESTANAS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                role="tab"
-                id={`pestana-${p.id}`}
-                aria-selected={activa === p.id}
-                aria-controls={`panel-${p.id}`}
-                className={activa === p.id ? 'activa' : ''}
-                onClick={() => elegirPestana(p.id)}
-              >
-                {p.texto}
-              </button>
-            ))}
-          </div>
-          <div className="panel" role="tabpanel" id={`panel-${activa}`} aria-labelledby={`pestana-${activa}`}>
-            {bloques[activa]}
-          </div>
-        </>
-      ) : (
-        <>
-          {bloques.ejes}
-          {bloques.partidos}
-          {bloques.referentes}
-          {bloques.ideologias}
-        </>
-      )}
+      <div id="detalle" className="ancla-detalle" />
+      <div className="pestanas" role="tablist" aria-label="Detalle del resultado">
+        {PESTANAS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            role="tab"
+            id={`pestana-${p.id}`}
+            aria-selected={activa === p.id}
+            aria-controls={`panel-${p.id}`}
+            className={activa === p.id ? 'activa' : ''}
+            onClick={() => elegirPestana(p.id)}
+          >
+            {p.texto}
+          </button>
+        ))}
+      </div>
+      <div className="panel" role="tabpanel" id={`panel-${activa}`} aria-labelledby={`pestana-${activa}`}>
+        {bloques[activa]}
+      </div>
 
       <div className="acciones">
         <button type="button" className="principal" onClick={onReiniciar}>{compartido ? "Hacer mi propio test" : "Hacer el test de nuevo"}</button>
