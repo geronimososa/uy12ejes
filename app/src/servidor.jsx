@@ -10,7 +10,7 @@ export async function pagina(ruta) {
 
 export function cascara() {
   return renderToString(
-    <StaticRouter location="/test">
+    <StaticRouter location="/resultado">
       <Encabezado onNavegar={() => {}} rutaTest="/test" />
       <main className="contenedor ancho cargando"><p className="nota">Cargando...</p></main>
     </StaticRouter>,

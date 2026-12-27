@@ -40,7 +40,7 @@
 .mapa-vos span { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); font-size: 0.9rem; color: var(--texto-fuerte); font-weight: 700; text-shadow: 0 0 3px var(--superficie), 0 0 3px var(--superficie), 0 0 3px var(--superficie); pointer-events: none; }
 
 .mapa-texto { position: absolute; z-index: 4; left: 28px; top: 24px; width: min(490px, 46%); pointer-events: none; }
-.mapa-texto button { pointer-events: auto; }
+.mapa-texto .boton { pointer-events: auto; }
 .mapa-texto p { margin: 0 0 16px; color: var(--suave); font-size: 1.05rem; text-wrap: pretty; }
 .mapa-acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 .mapa-acciones .boton { min-height: 48px; padding: 10px 24px; border-radius: 12px; }

@@ -268,6 +268,7 @@ export default function App() {
                   afirmacion={test.orden[test.indice]}
                   numero={test.indice + 1}
                   total={test.orden.length}
+                  pasos={enCurso.total}
                   elegida={test.respuestas[test.orden[test.indice].id]}
                   onResponder={responder}
                   onVolver={volverPregunta}
@@ -277,6 +278,7 @@ export default function App() {
                   dilema={dilemas[test.indiceDilema]}
                   numero={test.indiceDilema + 1}
                   total={dilemas.length}
+                  pasos={enCurso.total}
                   elegida={test.elecciones[dilemas[test.indiceDilema].id]}
                   onElegir={elegir}
                   onVolver={volverDilema}
@@ -305,7 +307,7 @@ export default function App() {
         <Route path="/personalidades" element={<Personalidades />} />
         <Route path="/ideologias" element={<PaginaIdeologias />} />
         <Route path="/partidos" element={<Partidos />} />
-        <Route path="/creditos" element={<main className="contenedor"><Creditos /></main>} />
+        <Route path="/creditos" element={<main className="contenedor pagina"><Creditos /></main>} />
         <Route path="/privacidad" element={<main className="contenedor"><Privacidad /></main>} />
         <Route path="*" element={<main className="contenedor ancho"><NoEncontrada /></main>} />
       </Routes>

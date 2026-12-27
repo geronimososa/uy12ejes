@@ -42,15 +42,6 @@ export default function Compas({ marcas, partidos, centro }) {
 
   return (
     <div className="compas">
-      <div className="compas-explicacion">
-        <p><strong>Cómo leerlo.</strong> De izquierda a derecha, la economía: más Estado o más mercado. De abajo hacia arriba, el poder: más libertades y garantías, o más autoridad y orden.</p>
-        <p><strong>La zona sombreada es lo que hoy se discute en serio en Uruguay.</strong> Es el espacio que ocupan los partidos con bancas en el Parlamento. Lo más oscuro es donde se mueven el FA, el PN y el PC. Un punto fuera de esa zona representa ideas que existen, pero que hoy ningún partido con bancas defiende así. Datos ajustados a {ACTUALIZACION}.</p>
-        <ul className="compas-leyenda">
-          {marcas.map((m) => <li key={m.clase}><i className={`cl-marca ${m.clase}`} /> {m.rotulo}</li>)}
-          <li><i className="cl-partido" /> Partidos</li>
-          <li><span className="cl-cruz">+</span> Centro uruguayo (promedio de los partidos según sus bancas)</li>
-        </ul>
-      </div>
       <svg ref={ref} viewBox="-12 -8 124 120" className="compas-svg" role="img" aria-label="Compás político uruguayo">
         <rect className="c-cuadro" x={0} y={0} width={100} height={100} />
         <rect className="c-aut-izq" x={0} y={0} width={50} height={50} />
@@ -74,6 +65,16 @@ export default function Compas({ marcas, partidos, centro }) {
         <path className="c-centro" d={`M ${c.x - 2} ${c.y} h 4 M ${c.x} ${c.y - 2} v 4`} />
         {marcas.map((m) => <circle key={m.clase} className={`c-marca ${m.clase}`} r={2.6} style={mover(visible ? aSvg(m.punto) : MEDIO)} />)}
       </svg>
+      <ul className="compas-leyenda">
+        {marcas.map((m) => <li key={m.clase}><i className={`cl-marca ${m.clase}`} /> {m.rotulo}</li>)}
+        <li><i className="cl-partido" /> Partidos</li>
+        <li><span className="cl-cruz">+</span> Centro uruguayo (promedio de los partidos según sus bancas)</li>
+      </ul>
+      <details className="compas-explicacion">
+        <summary>¿Cómo se lee?</summary>
+        <p>De izquierda a derecha, la economía: más Estado o más mercado. De abajo hacia arriba, el poder: más libertades y garantías, o más autoridad y orden.</p>
+        <p><strong>La zona sombreada es lo que hoy se discute en serio en Uruguay.</strong> Es el espacio que ocupan los partidos con bancas en el Parlamento. Lo más oscuro es donde se mueven el FA, el PN y el PC. Un punto fuera de esa zona representa ideas que existen, pero que hoy ningún partido con bancas defiende así. Datos ajustados a {ACTUALIZACION}.</p>
+      </details>
     </div>
   );
 }

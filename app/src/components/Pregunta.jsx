@@ -5,10 +5,10 @@ const ESCALA = RESPUESTAS.filter((r) => r.valor !== null);
 const NO_SE = RESPUESTAS.find((r) => r.valor === null);
 const TONO = { 1: 'tono-1', 0.75: 'tono-2', 0.5: 'tono-3', 0.25: 'tono-4', 0: 'tono-5' };
 
-export default function Pregunta({ afirmacion, numero, total, elegida, onResponder, onVolver }) {
+export default function Pregunta({ afirmacion, numero, total, pasos, elegida, onResponder, onVolver }) {
   return (
     <section className="test">
-      <Progreso numero={numero} total={total} />
+      <Progreso hechos={numero - 1} pasos={pasos} />
       <Pila id={afirmacion.id} orden={numero} titulo={`Afirmación ${numero} de ${total}`}>
         <h2>{afirmacion.texto}</h2>
         {afirmacion.tipo === 'uruguaya' ? <span className="pila-tema">Tema uruguayo</span> : null}
@@ -48,10 +48,10 @@ export default function Pregunta({ afirmacion, numero, total, elegida, onRespond
   );
 }
 
-export function Progreso({ numero, total }) {
+export function Progreso({ hechos, pasos }) {
   return (
-    <div className="progreso-barra" role="progressbar" aria-label="Avance del test" aria-valuemin={0} aria-valuemax={total} aria-valuenow={numero - 1}>
-      <div style={{ width: `${(100 * (numero - 1)) / total}%` }} />
+    <div className="progreso-barra" role="progressbar" aria-label="Avance del test" aria-valuemin={0} aria-valuemax={pasos} aria-valuenow={hechos}>
+      <div style={{ width: `${(100 * hechos) / pasos}%` }} />
     </div>
   );
 }

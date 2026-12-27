@@ -83,9 +83,11 @@ export default function Encabezado({ onNavegar, rutaTest }) {
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor" /></svg>
           )}
         </button>
-        <Link className="boton boton-amarillo boton-comenzar" to={rutaTest} onClick={() => setAbierto(false)}>
-          Comenzar <span aria-hidden="true">→</span>
-        </Link>
+        {pathname.startsWith('/test') ? null : (
+          <Link className="boton boton-amarillo boton-comenzar" to={rutaTest} onClick={() => setAbierto(false)}>
+            Comenzar <span aria-hidden="true">→</span>
+          </Link>
+        )}
         <button
           type="button"
           className="abrir-menu"
