@@ -31,7 +31,7 @@ export function conMetaDelResultado(html, codigo, origen) {
 export default async function handler(request) {
   const url = new URL(request.url);
   const codigo = url.searchParams.get('codigo') ?? url.pathname.split('/').pop();
-  const base = await fetch(new URL('/index.html', url.origin)).then((respuesta) => respuesta.text());
+  const base = await fetch(new URL('/app.html', url.origin)).then((respuesta) => respuesta.text());
   return new Response(conMetaDelResultado(base, codigo, url.origin), {
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, s-maxage=3600' },
   });

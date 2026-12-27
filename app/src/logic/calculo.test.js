@@ -3,9 +3,10 @@ import afirmaciones from '../data/afirmaciones.json';
 import dilemas from '../data/dilemas.json';
 import ejes from '../data/ejes.json';
 import perfiles from '../data/perfiles.json';
-import { ORDEN_EJES, afinidad, calcularPosiciones, intensidad, rankear } from './calculo.js';
+import { ORDEN_EJES, afinidad, calcularPosiciones, cobertura, intensidad, rankear } from './calculo.js';
 import { centroUruguayo, etiqueta, posicionCompas, region } from './compas.js';
 import { VERSION_ENLACE, codificar, decodificar, leerEnlace } from './enlace.js';
+import { sinCodigo } from './medicion.js';
 import { ventana, zona } from './overton.js';
 
 const partidos = perfiles.filter((p) => p.tipo === 'partido');
@@ -265,5 +266,35 @@ describe('enlace opaco', () => {
     expect(nuevo.version).toBe(VERSION_ENLACE);
     expect(leerEnlace('JXM3IXZPDRx4NWc1fA').estado).toBe('ok');
     expect(leerEnlace('no-es-un-enlace').estado).toBe('invalido');
+  });
+});
+
+describe('cobertura', () => {
+  const rapidas = afirmaciones.filter((a) => a.rapido);
+  const todas = (valor) => Object.fromEntries(rapidas.map((a) => [a.id, valor]));
+
+  it('avisa cuando casi todo fue "No sé"', () => {
+    const datos = cobertura(afirmaciones, todas(null));
+    expect(datos).toMatchObject({ total: 48, contestadas: 0, escasa: true });
+    expect(datos.ejesVacios).toHaveLength(12);
+  });
+
+  it('no avisa con el test contestado', () => {
+    expect(cobertura(afirmaciones, todas(0.5))).toMatchObject({ contestadas: 48, ejesVacios: [], escasa: false });
+  });
+
+  it('avisa si un eje quedó sin ninguna respuesta', () => {
+    const respuestas = todas(1);
+    rapidas.filter((a) => a.eje === 'economia').forEach((a) => {
+      respuestas[a.id] = null;
+    });
+    expect(cobertura(afirmaciones, respuestas)).toMatchObject({ ejesVacios: ['economia'], escasa: true });
+  });
+});
+
+describe('medición de visitas', () => {
+  it('no incluye el código del resultado compartido', () => {
+    expect(sinCodigo('https://uy12ejes.vercel.app/r/RXAVAWlGMXBvOw4Eow?x=1')).toBe('https://uy12ejes.vercel.app/r?x=1');
+    expect(sinCodigo('https://uy12ejes.vercel.app/perfil/orsi')).toBe('https://uy12ejes.vercel.app/perfil/orsi');
   });
 });

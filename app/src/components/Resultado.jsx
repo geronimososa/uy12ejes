@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ejes from '../data/ejes.json';
 import perfiles from '../data/perfiles.json';
 import afirmaciones from '../data/afirmaciones.json';
-import { AFINIDAD_HISTORICA_MINIMA, RESPUESTAS, figuraHistorica, rankear, valorHaciaB } from '../logic/calculo.js';
+import { AFINIDAD_HISTORICA_MINIMA, ORDEN_EJES, RESPUESTAS, cobertura, figuraHistorica, rankear, valorHaciaB } from '../logic/calculo.js';
 import { centroUruguayo, etiqueta, lecturaUruguaya, posicionCompas } from '../logic/compas.js';
 import { codificar } from '../logic/enlace.js';
 import { useConteo, useVisible } from '../logic/movimiento.js';
@@ -46,6 +46,16 @@ function motivosDe(eje, posicion, respuestas) {
     .slice(0, 3);
 }
 
+function AvisoEscasez({ total, contestadas, ejesVacios }) {
+  const vacios = ejesVacios.length <= 3 ? ejesVacios.map((e) => nombreEje[e]).join(', ') : `${ejesVacios.length} de los ${ORDEN_EJES.length} ejes`;
+  return (
+    <p>
+      <strong>Tomalo con cuidado:</strong> contestaste “No sé” en {total - contestadas} de {total} afirmaciones, así que este resultado {contestadas === 0 ? 'sale solo de los dilemas' : 'se apoya en pocas respuestas'} y puede no representarte.
+      {contestadas > 0 && ejesVacios.length > 0 ? ` Quedaron sin ninguna respuesta: ${vacios}.` : ''}
+    </p>
+  );
+}
+
 function Afinidad({ fila }) {
   const [ref, visible] = useVisible({ umbral: 0.3 });
   const porcentaje = useConteo(fila.porcentaje, visible);
@@ -78,6 +88,7 @@ export default function Resultado({ posiciones, respuestas = null, faltantes = 0
   const menosAfin = rankingReferentes[rankingReferentes.length - 1];
   const historica = figuraHistorica(rankingReferentes);
   const [activa, setActiva] = useState('ejes');
+  const datos = !compartido && respuestas ? cobertura(afirmaciones, respuestas) : null;
   const bloques = bloquesDe({ posiciones, respuestas, compartido, rankingPartidos, rankingReferentes, rankingIdeologias, historica, menosAfin });
 
   const enlace = `${window.location.origin}/r/${codificar(posiciones)}`;
@@ -107,13 +118,24 @@ export default function Resultado({ posiciones, respuestas = null, faltantes = 0
           <p className="sobretitulo">{compartido ? "Resultado compartido" : "Tu resultado"}</p>
           <h1>{etiqueta(posiciones, ejes)}</h1>
           <p className="bajada">
-            Respecto al centro político uruguayo, estás <strong>{lecturaUruguaya(yo, centro)}</strong>.
+            Respecto al centro político uruguayo, {compartido ? 'está' : 'estás'} <strong>{lecturaUruguaya(yo, centro)}</strong>.
           </p>
         </div>
-        {!compartido && faltantes > 0 ? (
+        {compartido ? (
           <div className="aviso-rapido">
-            <p>Hiciste la versión rápida: tu resultado puede moverse algunos puntos. Para más precisión, respondé las {faltantes} afirmaciones que faltan; las que ya contestaste se mantienen.</p>
-            <button type="button" className="boton boton-amarillo" onClick={onContinuar}>Seguir con las {faltantes} que faltan</button>
+            <p><strong>¿Y vos, dónde quedarías?</strong> Son 48 afirmaciones, unos 6 minutos y sin registro.</p>
+            <button type="button" className="boton boton-amarillo" onClick={onReiniciar}>Hacer mi propio test</button>
+          </div>
+        ) : null}
+        {!compartido && (datos?.escasa || faltantes > 0) ? (
+          <div className="aviso-rapido">
+            {datos?.escasa ? <AvisoEscasez {...datos} /> : null}
+            {faltantes > 0 ? (
+              <>
+                <p>Hiciste la versión rápida: tu resultado puede moverse algunos puntos. Para más precisión, respondé las {faltantes} afirmaciones que faltan; las que ya contestaste se mantienen.</p>
+                <button type="button" className="boton boton-amarillo" onClick={onContinuar}>Seguir con las {faltantes} que faltan</button>
+              </>
+            ) : null}
           </div>
         ) : null}
       </header>
@@ -165,7 +187,7 @@ export default function Resultado({ posiciones, respuestas = null, faltantes = 0
         </div>
         <div className="destacado-compas">
           <h2>Compás</h2>
-          <Compas marcas={[{ clase: 'vos', rotulo: 'Vos', punto: yo }]} partidos={partidos} centro={centro} />
+          <Compas marcas={[{ clase: 'vos', rotulo: compartido ? 'Este resultado' : 'Vos', punto: yo }]} partidos={partidos} centro={centro} />
         </div>
       </div>
 
@@ -196,7 +218,7 @@ export default function Resultado({ posiciones, respuestas = null, faltantes = 0
 
       <h2>Nota metodológica</h2>
       <p className="nota">
-        uy12ejes es una herramienta para explorar ideas, no un instrumento científico. Un porcentaje alto de afinidad significa que tus respuestas se parecen a un perfil, no que pertenezcas a un partido o debas votarlo. Las ubicaciones de partidos y referentes son <strong>estimaciones</strong> basadas en votos, leyes y declaraciones públicas, todavía en revisión. {AVISO_ACTUALIZACION}
+        uy12ejes es una herramienta para explorar ideas, no un instrumento científico. Un porcentaje alto de afinidad significa que las respuestas se parecen a un perfil, no que haya que pertenecer a ese partido ni votarlo. Las ubicaciones de partidos y referentes son <strong>estimaciones</strong> basadas en votos, leyes y declaraciones públicas, todavía en revisión. {AVISO_ACTUALIZACION}
       </p>
     </section>
   );
@@ -206,14 +228,14 @@ function bloquesDe({ posiciones, respuestas, compartido, rankingPartidos, rankin
   return {
     ejes: (
       <>
-      <h2>Tus 12 ejes</h2>
+      <h2>{compartido ? 'Los 12 ejes' : 'Tus 12 ejes'}</h2>
       <div className="leyenda">
         <span><i className="l-mayoritario" /> Mayoritario</span>
         <span><i className="l-aceptable" /> Aceptable</span>
         <span><i className="l-radical" /> Radical</span>
         <span><i className="l-impensable" /> Impensable hoy</span>
         <span><i className="l-vigente" /> Política vigente</span>
-        <span><i className="l-usuario" /> Vos</span>
+        <span><i className="l-usuario" /> {compartido ? 'Este resultado' : 'Vos'}</span>
       </div>
       {ejes.map((eje) => (
         <BarraEje
@@ -241,7 +263,7 @@ function bloquesDe({ posiciones, respuestas, compartido, rankingPartidos, rankin
         {historica ? (
           <ol className="lista"><Afinidad fila={historica} /></ol>
         ) : (
-          <p className="nota">Ninguna figura histórica llega al {AFINIDAD_HISTORICA_MINIMA} % de afinidad con tus respuestas.</p>
+          <p className="nota">Ninguna figura histórica llega al {AFINIDAD_HISTORICA_MINIMA} % de afinidad{compartido ? '' : ' con tus respuestas'}.</p>
         )}
         <h3>El menos afín</h3>
         <ol className="lista"><Afinidad fila={menosAfin} /></ol>

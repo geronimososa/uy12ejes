@@ -17,6 +17,7 @@ const GRUPOS = [
   { tipo: 'referente', nombre: 'Personalidades' },
   { tipo: 'ideologia', nombre: 'Ideologías' },
 ];
+const VACIO = '-';
 const TITULO_BASE = 'uy12ejes · Test político uruguayo de 12 ejes';
 const ordenados = [...perfiles].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
@@ -60,8 +61,8 @@ export default function Comparar() {
   }, [perfilA, perfilB]);
 
   function elegir(nuevoA, nuevoB) {
-    const partes = [nuevoA, nuevoB].filter(Boolean);
-    navigate(`/comparar${partes.length ? `/${partes.join('/')}` : ''}`, { replace: true });
+    const partes = nuevoB ? [nuevoA || VACIO, nuevoB] : [nuevoA].filter(Boolean);
+    navigate(['/comparar', ...partes].join('/'), { replace: true });
   }
 
   const comparacion = perfilA && perfilB ? afinidad(perfilA.vector, perfilB.vector) : null;
@@ -77,7 +78,7 @@ export default function Comparar() {
         <Selector etiquetaTexto="Primer perfil" valor={perfilA?.id} onCambiar={(id) => elegir(id, perfilB?.id)} />
         <Selector etiquetaTexto="Segundo perfil" valor={perfilB?.id} onCambiar={(id) => elegir(perfilA?.id, id)} />
       </div>
-      {(a && !perfilA) || (b && !perfilB) ? <p className="nota">Alguno de los perfiles de la dirección no existe. Elegilo de la lista.</p> : null}
+      {(a && a !== VACIO && !perfilA) || (b && !perfilB) ? <p className="nota">Alguno de los perfiles de la dirección no existe. Elegilo de la lista.</p> : null}
 
       {comparacion ? (
         <>

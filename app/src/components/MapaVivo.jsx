@@ -133,7 +133,7 @@ export default function MapaVivo({ titulo, posiciones, children }) {
             {Array.from({ length: CERCANOS }, (_, i) => <line key={i} />)}
           </svg>
           {GENTE.map(({ perfil }) => (
-            <span className="cara" key={perfil.id} aria-hidden="true"><Foto perfil={perfil} tamano={64} diferida={false} /></span>
+            <span className="cara" key={perfil.id} aria-hidden="true"><Foto perfil={perfil} tamano={64} diferida={false} prioridad="low" /></span>
           ))}
           <button type="button" className="mapa-vos" ref={vosRef} onKeyDown={alTeclear} aria-label="Tu punto en el mapa. Movelo con las flechas del teclado.">
             <span>Vos</span>

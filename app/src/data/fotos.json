@@ -209,11 +209,11 @@
   },
   "orsi": {
     "archivo": "/fotos/orsi.webp",
-    "autor": "Marcelo Cúneo",
-    "licencia": "CC BY-SA 4.0",
-    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "origen": "https://commons.wikimedia.org/wiki/File:Yamand%C3%BA_Orsi.jpg",
-    "titulo": "Yamandú Orsi.jpg"
+    "autor": "Sin datos de autor",
+    "licencia": "Imagen aportada al sitio, sin licencia libre verificada",
+    "licenciaUrl": null,
+    "origen": null,
+    "titulo": "Imagen aportada"
   },
   "cosse": {
     "archivo": "/fotos/cosse.webp",
@@ -457,11 +457,11 @@
   },
   "lust": {
     "archivo": "/fotos/lust.webp",
-    "autor": "Youtube",
-    "licencia": "CC BY 3.0",
-    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
-    "origen": "https://commons.wikimedia.org/wiki/File:Eduardolust.jpg",
-    "titulo": "Eduardolust.jpg"
+    "autor": "Sin datos de autor",
+    "licencia": "Imagen aportada al sitio, sin licencia libre verificada",
+    "licenciaUrl": null,
+    "origen": null,
+    "titulo": "Imagen aportada"
   },
   "identidad-soberana": {
     "archivo": "/fotos/identidad-soberana.webp",

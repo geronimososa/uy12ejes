@@ -1,8 +1,53 @@
 {
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fotos/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
+  ],
   "rewrites": [
-    { "source": "/r/:codigo", "destination": "/api/r?codigo=:codigo" },
-    { "source": "/perfil/:id", "destination": "/perfil/:id.html" },
-    { "source": "/:seccion(personalidades|ideologias|partidos)", "destination": "/:seccion.html" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/r/:codigo",
+      "destination": "/api/r?codigo=:codigo"
+    },
+    {
+      "source": "/perfil/:id",
+      "destination": "/perfil/:id.html"
+    },
+    {
+      "source": "/:seccion(personalidades|ideologias|partidos)",
+      "destination": "/:seccion.html"
+    },
+    {
+      "source": "/:pagina(test|resultado|comparar|creditos|privacidad)",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/test/preguntas",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/comparar/:a",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/comparar/:a/:b",
+      "destination": "/app.html"
+    }
   ]
 }

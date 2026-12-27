@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 
 const CLAVE_TEMA = 'uy12ejes-tema';
 
 function temaActual() {
+  if (typeof document === 'undefined') return 'dark';
   const elegido = document.documentElement.dataset.theme;
   if (elegido === 'light' || elegido === 'dark') return elegido;
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -20,7 +21,7 @@ const PAGINAS = [
   { ruta: '/partidos', texto: 'Partidos' },
 ];
 
-export default function Encabezado({ onNavegar, onComenzar }) {
+export default function Encabezado({ onNavegar, rutaTest }) {
   const [tema, setTema] = useState(temaActual);
   const [abierto, setAbierto] = useState(false);
   const { pathname } = useLocation();
@@ -82,9 +83,9 @@ export default function Encabezado({ onNavegar, onComenzar }) {
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor" /></svg>
           )}
         </button>
-        <button type="button" className="boton boton-amarillo boton-comenzar" onClick={onComenzar}>
+        <Link className="boton boton-amarillo boton-comenzar" to={rutaTest} onClick={() => setAbierto(false)}>
           Comenzar <span aria-hidden="true">→</span>
-        </button>
+        </Link>
         <button
           type="button"
           className="abrir-menu"

@@ -21,10 +21,7 @@ const GRUPOS = [
   .filter((g) => g.miembros.length > 0);
 
 function usarPagina(clave) {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    return aplicarMeta(PAGINAS[clave].titulo, PAGINAS[clave].descripcion);
-  }, [clave]);
+  useEffect(() => aplicarMeta(PAGINAS[clave].titulo, PAGINAS[clave].descripcion), [clave]);
 }
 
 function Cabecera({ titulo, bajada }) {

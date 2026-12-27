@@ -15,6 +15,18 @@ export function valorHaciaB(afirmacion, acuerdo) {
   return afirmacion.polo === 'B' ? valor : 100 - valor;
 }
 
+export function cobertura(afirmaciones, respuestas) {
+  const vistas = afirmaciones.filter((a) => respuestas[a.id] !== undefined);
+  const contestadas = vistas.filter((a) => respuestas[a.id] !== null);
+  const ejesVacios = ORDEN_EJES.filter((eje) => !contestadas.some((a) => a.eje === eje));
+  return {
+    total: vistas.length,
+    contestadas: contestadas.length,
+    ejesVacios,
+    escasa: contestadas.length * 2 < vistas.length || ejesVacios.length > 0,
+  };
+}
+
 export const EJES_MINIMOS = 8;
 
 export function calcularPosiciones(afirmaciones, respuestas, dilemas, elecciones, { vacioComoNulo = false } = {}) {

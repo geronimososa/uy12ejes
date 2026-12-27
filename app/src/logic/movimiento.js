@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 
 const DURACION_CONTEO = 700;
 
+const enServidor = typeof window === 'undefined';
+
 export function sinMovimiento() {
+  if (enServidor) return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 export function useVisible({ umbral = 0, margen = '0px' } = {}) {
   const ref = useRef(null);
-  const [visible, setVisible] = useState(() => sinMovimiento() || !('IntersectionObserver' in window));
+  const [visible, setVisible] = useState(() => !enServidor && (sinMovimiento() || !('IntersectionObserver' in window)));
 
   useEffect(() => {
     if (visible || !ref.current) return undefined;

@@ -23,7 +23,7 @@ function colorDe(perfil) {
   return COLORES[perfil.tipo === 'partido' ? perfil.id : perfil.grupo] ?? NEUTRO;
 }
 
-export default function Foto({ perfil, tamano = 48, diferida = true }) {
+export default function Foto({ perfil, tamano = 48, diferida = true, prioridad }) {
   const foto = fotos[perfil.id];
   const logo = perfil.tipo === 'partido' || perfil.id === 'mln' || perfil.id === 'fau';
   const clase = `foto${logo ? ' foto-logo' : ''}`;
@@ -37,6 +37,7 @@ export default function Foto({ perfil, tamano = 48, diferida = true }) {
         height={tamano}
         loading={diferida ? 'lazy' : 'eager'}
         decoding="async"
+        fetchpriority={prioridad}
       />
     );
   }

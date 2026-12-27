@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom';
 import afirmaciones from './data/afirmaciones.json';
 import dilemas from './data/dilemas.json';
 import { calcularPosiciones } from './logic/calculo.js';
+import { diferido } from './logic/diferido.jsx';
 import { leerEnlace } from './logic/enlace.js';
 import Encabezado from './components/Encabezado.jsx';
 import Inicio from './components/Inicio.jsx';
@@ -10,13 +11,15 @@ import Formato from './components/Formato.jsx';
 import Pregunta from './components/Pregunta.jsx';
 import Dilema from './components/Dilema.jsx';
 import Resultado from './components/Resultado.jsx';
+import NoEncontrada from './components/NoEncontrada.jsx';
 import Creditos from './components/Creditos.jsx';
 import Privacidad from './components/Privacidad.jsx';
 import Pie from './components/Pie.jsx';
 import { PaginaIdeologias, Partidos, Personalidades } from './components/Secciones.jsx';
 
-const Perfil = lazy(() => import('./components/Perfil.jsx'));
-const Comparar = lazy(() => import('./components/Comparar.jsx'));
+const Perfil = diferido(() => import('./components/Perfil.jsx'));
+const Comparar = diferido(() => import('./components/Comparar.jsx'));
+const CARGANDO = <p className="nota cargando">Cargando...</p>;
 
 const CLAVE_TEST = 'uy12ejes-test';
 const CLAVE_RESULTADO = 'uy12ejes-resultado';
@@ -24,7 +27,14 @@ const CLAVE_RESPUESTAS = 'uy12ejes-respuestas';
 const CLAVE_ELECCIONES = 'uy12ejes-elecciones';
 const SITIO = 'https://uy12ejes.vercel.app';
 const RUTAS_PRIVADAS = ['/r/', '/resultado', '/test/preguntas'];
+const PAUSA_ENTRE_RESPUESTAS = 350;
 const PORID = Object.fromEntries(afirmaciones.map((a) => [a.id, a]));
+
+export function precargar(ruta) {
+  if (ruta.startsWith('/perfil/')) return Perfil.cargar();
+  if (ruta.startsWith('/comparar')) return Comparar.cargar();
+  return Promise.resolve();
+}
 
 function leer(clave) {
   try {
@@ -97,6 +107,8 @@ function ResultadoCompartido() {
 export default function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const navegacion = useNavigationType();
+  const ultimoPaso = useRef(0);
   const [test, setTest] = useState(testGuardado);
   const [posiciones, setPosiciones] = useState(() => leer(CLAVE_RESULTADO));
   const [respuestasFinales, setRespuestasFinales] = useState(() => leer(CLAVE_RESPUESTAS));
@@ -109,6 +121,17 @@ export default function App() {
     const limpia = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
     enlace.href = SITIO + (privada ? '/' : limpia);
   }, [pathname]);
+
+  useEffect(() => {
+    if (navegacion === 'PUSH') window.scrollTo(0, 0);
+  }, [pathname, navegacion]);
+
+  function esRepetido() {
+    const ahora = Date.now();
+    if (ahora - ultimoPaso.current < PAUSA_ENTRE_RESPUESTAS) return true;
+    ultimoPaso.current = ahora;
+    return false;
+  }
 
   function actualizarTest(nuevo) {
     setTest(nuevo);
@@ -130,6 +153,7 @@ export default function App() {
   }
 
   function empezar(rapido) {
+    if (esRepetido()) return;
     const elegidas = rapido ? afirmaciones.filter((a) => a.rapido) : afirmaciones;
     actualizarTest({ orden: mezclar(elegidas), indice: 0, respuestas: {}, elecciones: {}, indiceDilema: 0, etapa: 'preguntas' });
     ir('/test/preguntas');
@@ -168,6 +192,7 @@ export default function App() {
   }
 
   function responder(valor) {
+    if (esRepetido()) return;
     const actual = test.orden[test.indice];
     const respuestas = { ...test.respuestas, [actual.id]: valor };
     const ultima = test.indice + 1 >= test.orden.length;
@@ -179,6 +204,7 @@ export default function App() {
   }
 
   function volverPregunta() {
+    if (esRepetido()) return;
     if (test.indice === 0) {
       ir('/test');
       return;
@@ -187,6 +213,7 @@ export default function App() {
   }
 
   function elegir(opcionId) {
+    if (esRepetido()) return;
     const dilema = dilemas[test.indiceDilema];
     const elecciones = { ...test.elecciones, [dilema.id]: opcionId };
     if (test.indiceDilema + 1 < dilemas.length) {
@@ -197,6 +224,7 @@ export default function App() {
   }
 
   function volverDilema() {
+    if (esRepetido()) return;
     if (test.indiceDilema === 0) {
       actualizarTest({ ...test, etapa: 'preguntas' });
       return;
@@ -221,11 +249,11 @@ export default function App() {
 
   return (
     <>
-      <Encabezado onNavegar={navegar} onComenzar={() => ir(test ? '/test/preguntas' : '/test')} />
+      <Encabezado onNavegar={navegar} rutaTest={test ? '/test/preguntas' : '/test'} />
       <Routes>
         <Route
           path="/"
-          element={<Inicio onComenzar={() => ir('/test')} onNavegar={navegar} enCurso={enCurso} onContinuar={() => ir('/test/preguntas')} onVerResultado={() => ir('/resultado')} posiciones={posiciones} />}
+          element={<Inicio onNavegar={navegar} enCurso={enCurso} posiciones={posiciones} />}
         />
         <Route
           path="/test"
@@ -272,14 +300,14 @@ export default function App() {
           ) : <Navigate to="/" replace />}
         />
         <Route path="/r/:codigo" element={<main className="contenedor ancho"><ResultadoCompartido /></main>} />
-        <Route path="/perfil/:id" element={<main className="contenedor ancho"><Suspense fallback={<p className="nota">Cargando...</p>}><Perfil usuario={posiciones} /></Suspense></main>} />
-        <Route path="/comparar/:a?/:b?" element={<main className="contenedor ancho"><Suspense fallback={<p className="nota">Cargando...</p>}><Comparar /></Suspense></main>} />
+        <Route path="/perfil/:id" element={<main className="contenedor ancho"><Suspense fallback={CARGANDO}><Perfil usuario={posiciones} /></Suspense></main>} />
+        <Route path="/comparar/:a?/:b?" element={<main className="contenedor ancho"><Suspense fallback={CARGANDO}><Comparar /></Suspense></main>} />
         <Route path="/personalidades" element={<Personalidades />} />
         <Route path="/ideologias" element={<PaginaIdeologias />} />
         <Route path="/partidos" element={<Partidos />} />
         <Route path="/creditos" element={<main className="contenedor"><Creditos /></main>} />
         <Route path="/privacidad" element={<main className="contenedor"><Privacidad /></main>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<main className="contenedor ancho"><NoEncontrada /></main>} />
       </Routes>
       {pathname.startsWith('/test') ? null : <Pie />}
     </>

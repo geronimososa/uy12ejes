@@ -99,6 +99,7 @@
 .resultado-cabecera .bajada { margin: 0; font-size: 1.2rem; }
 .aviso-rapido { justify-self: end; display: grid; gap: 14px; justify-items: start; max-width: 420px; padding: 18px 22px; border-radius: 16px; background: linear-gradient(110deg, var(--panel), var(--panel-luz)); font-size: 0.92rem; }
 .aviso-rapido p { margin: 0; }
+.cargando { min-height: 100vh; }
 .aviso-rapido .boton { min-height: 44px; padding: 8px 18px; font-size: 0.95rem; }
 
 .carrusel-pista { position: relative; display: flex; align-items: flex-start; gap: 16px; overflow-x: auto; overflow-y: hidden; border-radius: 22px; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; user-select: none; transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1); }

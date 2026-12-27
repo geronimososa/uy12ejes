@@ -56,10 +56,10 @@ function Explorar() {
   );
 }
 
-export default function Inicio({ onComenzar, onNavegar, enCurso, onContinuar, onVerResultado, posiciones }) {
-  let principal = { texto: 'Descubrir mi perfil', accion: onComenzar };
-  if (posiciones) principal = { texto: 'Ver mi resultado', accion: onVerResultado };
-  if (enCurso) principal = { texto: `Continuar el test: ${enCurso.actual} de ${enCurso.total}`, accion: onContinuar };
+export default function Inicio({ onNavegar, enCurso, posiciones }) {
+  let principal = { texto: 'Descubrir mi perfil', ruta: '/test' };
+  if (posiciones) principal = { texto: 'Ver mi resultado', ruta: '/resultado' };
+  if (enCurso) principal = { texto: `Continuar el test: ${enCurso.actual} de ${enCurso.total}`, ruta: '/test/preguntas' };
 
   return (
     <main className="portada">
@@ -70,7 +70,7 @@ export default function Inicio({ onComenzar, onNavegar, enCurso, onContinuar, on
             : 'Movete por el mapa y mirá a quién tendrías al lado. Después hacé el test y descubrí dónde estás de verdad.'}
         </p>
         <div className="mapa-acciones">
-          <button type="button" className="boton boton-amarillo" onClick={principal.accion}>{principal.texto}</button>
+          <Link className="boton boton-amarillo" to={principal.ruta}>{principal.texto}</Link>
           <button type="button" className="boton boton-secundario" onClick={() => onNavegar('como-funciona')}>Cómo funciona</button>
         </div>
       </MapaVivo>
@@ -106,7 +106,7 @@ export default function Inicio({ onComenzar, onNavegar, enCurso, onContinuar, on
 
       <section className="cierre-franja">
         <h2>¿Dónde estás parado vos?</h2>
-        <button type="button" className="boton boton-amarillo" onClick={onComenzar}>Descubrir mi perfil</button>
+        <Link className="boton boton-amarillo" to="/test">Descubrir mi perfil</Link>
       </section>
     </main>
   );

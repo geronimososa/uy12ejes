@@ -40,7 +40,7 @@ export default function TarjetaResultado({ etiqueta, referentes, partidos, ideol
           ) : null}
         </div>
         <div className="tr-bloque">
-          <p className="tr-mini">Tus 12 ejes</p>
+          <p className="tr-mini">Mis 12 ejes</p>
           <ul className="tr-ejes">
             {ejes.map((eje) => {
               const polo = poloDominante(eje, posiciones[eje.id]);

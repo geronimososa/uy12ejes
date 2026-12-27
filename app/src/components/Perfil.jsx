@@ -32,7 +32,6 @@ export default function Perfil({ usuario = null }) {
   const perfil = perfiles.find((p) => p.id === id);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     return perfil
       ? aplicarMeta(tituloPerfil(perfil), descripcionPerfil(perfil, etiqueta(perfil.vector, ejes)))
       : aplicarMeta('Perfil no encontrado · uy12ejes', DESCRIPCION_BASE);
