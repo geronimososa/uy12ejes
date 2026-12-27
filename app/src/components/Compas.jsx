@@ -1,4 +1,5 @@
 import { posicionCompas } from '../logic/compas.js';
+import { useVisible } from '../logic/movimiento.js';
 import { ACTUALIZACION } from '../data/actualizacion.js';
 
 const SIGLAS = {
@@ -28,15 +29,16 @@ function envolvente(puntos) {
 }
 
 const aSvg = ({ x, y }) => ({ x, y: 100 - y });
+const MEDIO = { x: 50, y: 50 };
+const mover = ({ x, y }) => ({ transform: `translate(${x}px, ${y}px)` });
 const trazo = (puntos) => puntos.map((pt) => `${pt.x},${pt.y}`).join(' ');
 
-export default function Compas({ usuario, partidos, centro, rotulo = 'Vos', otro = null }) {
+export default function Compas({ marcas, partidos, centro }) {
+  const [ref, visible] = useVisible({ umbral: 0.4 });
   const puntos = partidos.map((p) => ({ id: p.id, ...aSvg(posicionCompas(p.vector)) }));
   const ventana = envolvente(puntos);
   const mayoritario = puntos.filter((pt) => MAYORITARIOS.includes(pt.id));
-  const yo = aSvg(usuario);
   const c = aSvg(centro);
-  const o = otro ? aSvg(otro.punto) : null;
 
   return (
     <div className="compas">
@@ -44,13 +46,12 @@ export default function Compas({ usuario, partidos, centro, rotulo = 'Vos', otro
         <p><strong>Cómo leerlo.</strong> De izquierda a derecha, la economía: más Estado o más mercado. De abajo hacia arriba, el poder: más libertades y garantías, o más autoridad y orden.</p>
         <p><strong>La zona sombreada es lo que hoy se discute en serio en Uruguay.</strong> Es el espacio que ocupan los partidos con bancas en el Parlamento. Lo más oscuro es donde se mueven el FA, el PN y el PC. Si tu punto cae afuera, tus ideas existen, pero hoy ningún partido con bancas las defiende así. Datos ajustados a {ACTUALIZACION}.</p>
         <ul className="compas-leyenda">
-          <li><i className="cl-usuario" /> {rotulo}</li>
-          {otro ? <li><i className="cl-otro" /> {otro.rotulo}</li> : null}
+          {marcas.map((m) => <li key={m.clase}><i className={`cl-marca ${m.clase}`} /> {m.rotulo}</li>)}
           <li><i className="cl-partido" /> Partidos</li>
           <li><span className="cl-cruz">+</span> Centro uruguayo (promedio de los partidos según sus bancas)</li>
         </ul>
       </div>
-      <svg viewBox="-12 -8 124 120" className="compas-svg" role="img" aria-label="Compás político uruguayo">
+      <svg ref={ref} viewBox="-12 -8 124 120" className="compas-svg" role="img" aria-label="Compás político uruguayo">
         <rect className="c-cuadro" x={0} y={0} width={100} height={100} />
         <rect className="c-aut-izq" x={0} y={0} width={50} height={50} />
         <rect className="c-aut-der" x={50} y={0} width={50} height={50} />
@@ -71,8 +72,7 @@ export default function Compas({ usuario, partidos, centro, rotulo = 'Vos', otro
           </g>
         ))}
         <path className="c-centro" d={`M ${c.x - 2} ${c.y} h 4 M ${c.x} ${c.y - 2} v 4`} />
-        <circle className="c-usuario" cx={yo.x} cy={yo.y} r={2.6} />
-        {o ? <circle className="c-otro" cx={o.x} cy={o.y} r={2.4} /> : null}
+        {marcas.map((m) => <circle key={m.clase} className={`c-marca ${m.clase}`} r={2.6} style={mover(visible ? aSvg(m.punto) : MEDIO)} />)}
       </svg>
     </div>
   );

@@ -16,58 +16,41 @@ function Indicadores({ vector }) {
   );
 }
 
-function TarjetaIdeologia({ perfil, color }) {
-  return (
-    <li className="tarjeta-ideologia" style={{ '--espectro': color }}>
-      <h4><Link className="enlace-perfil" to={`/perfil/${perfil.id}`}>{perfil.nombre}</Link></h4>
-      <p>{perfil.descripcion}</p>
-      <div className="tarjeta-ideologia-pie">
-        <Indicadores vector={perfil.vector} />
-        <Link className="ver-perfil" to={`/perfil/${perfil.id}`}>
-          Ver perfil <span aria-hidden="true">→</span>
-        </Link>
-      </div>
-    </li>
-  );
-}
+const ancla = (id) => `espectro-${id.replace(/\s+/g, '-')}`;
 
 export default function Ideologias({ ideologias }) {
   const grupos = agruparPorEspectro(ideologias);
   return (
     <>
-      <dl className="cifras">
-        <div><dt>{ideologias.length}</dt><dd>ideologías</dd></div>
-        <div><dt>{grupos.length}</dt><dd>espectros</dd></div>
-        <div><dt>12</dt><dd>ejes por perfil</dd></div>
-      </dl>
-      <p className="sobretitulo-chico">Distribución por espectro</p>
       <ol className="distribucion">
         {grupos.map((g) => (
           <li key={g.id} style={{ flexGrow: g.miembros.length, '--espectro': g.color }}>
-            <a href={`#espectro-${g.id.replace(/\s+/g, '-')}`}>
+            <a href={`#${ancla(g.id)}`}>
               <span className="distribucion-barra" />
-              <strong>{g.id}</strong>
-              <span>{g.miembros.length}</span>
+              <span>{g.id}</span>
             </a>
           </li>
         ))}
       </ol>
       <p className="nota">
-        Cada punto de una tarjeta es un eje: <span className="punto-leyenda lado-a" /> polo izquierdo de la tabla de ejes, <span className="punto-leyenda lado-b" /> polo derecho y <span className="punto-leyenda neutro" /> centro.
+        Cada punto de una tarjeta es un eje: <span className="indicador lado-a" /> hacia el primer polo, <span className="indicador lado-b" /> hacia el segundo y <span className="indicador neutro" /> en el centro.
       </p>
       {grupos.map((g) => (
-        <div key={g.id} className="espectro" id={`espectro-${g.id.replace(/\s+/g, '-')}`} style={{ '--espectro': g.color }}>
-          <div className="espectro-cabeza">
-            <div>
-              <h3>{g.id}</h3>
-              <p>{g.descripcion}</p>
-            </div>
-            <span className="espectro-cantidad"><strong>{g.miembros.length}</strong> {g.miembros.length === 1 ? 'ideología' : 'ideologías'}</span>
-          </div>
+        <section key={g.id} className="grupo espectro" id={ancla(g.id)} style={{ '--espectro': g.color }}>
+          <h2>{g.id}</h2>
+          <p className="espectro-descripcion">{g.descripcion}</p>
           <ul className="grilla-ideologias">
-            {g.miembros.map((p) => <TarjetaIdeologia key={p.id} perfil={p} color={g.color} />)}
+            {g.miembros.map((p) => (
+              <li key={p.id}>
+                <Link className="tarjeta-ideologia" to={`/perfil/${p.id}`}>
+                  <h3>{p.nombre}</h3>
+                  <p>{p.descripcion}</p>
+                  <Indicadores vector={p.vector} />
+                </Link>
+              </li>
+            ))}
           </ul>
-        </div>
+        </section>
       ))}
     </>
   );

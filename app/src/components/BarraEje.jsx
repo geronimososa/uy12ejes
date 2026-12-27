@@ -1,10 +1,12 @@
 import { intensidad } from '../logic/calculo.js';
+import { useVisible } from '../logic/movimiento.js';
 import { TEXTO_ZONA, zona } from '../logic/overton.js';
 
 const ANCHO = 600;
 const X = (valor) => 10 + (valor / 100) * (ANCHO - 20);
 
 export default function BarraEje({ eje, posicion, ventana, referentes, motivos = null }) {
+  const [ref, visible] = useVisible({ umbral: 0.8 });
   const z = zona(posicion, ventana);
   const nivel = intensidad(posicion);
   const polo = posicion < 50 ? eje.poloA : eje.poloB;
@@ -27,7 +29,7 @@ export default function BarraEje({ eje, posicion, ventana, referentes, motivos =
         <span>{eje.poloA}</span>
         <span>{eje.poloB}</span>
       </div>
-      <svg viewBox={`0 0 ${ANCHO} 70`} className="eje-svg" role="img" aria-label={`${eje.nombre}: ${lectura}`}>
+      <svg ref={ref} viewBox={`0 0 ${ANCHO} 70`} className="eje-svg" role="img" aria-label={`${eje.nombre}: ${lectura}`}>
         <rect className="z-impensable" x={X(0)} y={22} width={X(100) - X(0)} height={16} rx={3} />
         {rect(ventana.radical, 'z-radical')}
         {rect(ventana.aceptable, 'z-aceptable')}
@@ -36,7 +38,7 @@ export default function BarraEje({ eje, posicion, ventana, referentes, motivos =
           <line key={r.id} className="ref-marca" x1={X(r.valor)} x2={X(r.valor)} y1={14} y2={46} />
         ))}
         <path className="vigente" d={`M ${X(ventana.vigente)} 46 l -6 10 h 12 z`} />
-        <circle className="usuario" cx={X(posicion)} cy={30} r={9} />
+        <circle className="usuario" cy={30} r={9} style={{ transform: `translateX(${X(visible ? posicion : 50)}px)` }} />
       </svg>
       <p className="eje-zona">{TEXTO_ZONA[z]}</p>
       <p className="eje-referentes">

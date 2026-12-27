@@ -11,6 +11,7 @@ import { centroUruguayo, etiqueta, posicionCompas } from '../logic/compas.js';
 import Compas from './Compas.jsx';
 import Ejes12 from './Ejes12.jsx';
 import Foto from './Foto.jsx';
+import Retrato from './Retrato.jsx';
 import { DESCRIPCION_BASE, aplicarMeta, descripcionPerfil, tituloPerfil } from '../logic/metaPerfil.js';
 
 const partidos = perfiles.filter((p) => p.tipo === 'partido');
@@ -24,20 +25,6 @@ const auditoria = {
 };
 const nombreEje = Object.fromEntries(ejes.map((e) => [e.id, e.nombre]));
 const TIPO = { partido: 'Partido', referente: 'Personalidad', ideologia: 'Ideología' };
-
-function Cercano({ fila }) {
-  return (
-    <li className="afinidad">
-      <div className="afinidad-cabeza">
-        <Foto perfil={fila.perfil} tamano={40} />
-        <Link className="enlace-perfil" to={`/perfil/${fila.perfil.id}`}>{fila.perfil.nombre}</Link>
-        <span>{fila.porcentaje} %</span>
-      </div>
-      <div className="afinidad-barra"><div style={{ width: `${fila.porcentaje}%` }} /></div>
-      <p>{fila.perfil.descripcion}</p>
-    </li>
-  );
-}
 
 export default function Perfil({ usuario = null }) {
   const { id } = useParams();
@@ -65,58 +52,70 @@ export default function Perfil({ usuario = null }) {
   const cercanosReferentes = rankear(perfil.vector, referentes.filter((p) => p.id !== perfil.id)).slice(0, 3);
   const partidoCercano = rankear(perfil.vector, partidos.filter((p) => p.id !== perfil.id))[0];
   const nota = auditoria[perfil.id]?.nota;
+  const marcas = [{ clase: 'perfil', rotulo: perfil.nombre, punto: posicionCompas(perfil.vector) }];
+  if (usuario) marcas.push({ clase: 'vos', rotulo: 'Vos', punto: posicionCompas(usuario) });
   const conVos = usuario ? afinidad(usuario, perfil.vector) : null;
 
   return (
-    <section className="resultado perfil">
-      <p className="sobretitulo">{TIPO[perfil.tipo]}</p>
-      <div className="perfil-cabeza">
-        {perfil.tipo !== 'ideologia' ? <Foto perfil={perfil} tamano={88} diferida={false} /> : null}
-        <div>
+    <section className="perfil">
+      <header className="perfil-cabeza">
+        {perfil.tipo !== 'ideologia' ? <Foto perfil={perfil} tamano={192} diferida={false} /> : null}
+        <div className="perfil-datos">
           <h1>{perfil.nombre}</h1>
-          <span className="tarjeta-region">{etiqueta(perfil.vector, ejes)}</span>
+          <p className="perfil-etiqueta">{TIPO[perfil.tipo]}, {etiqueta(perfil.vector, ejes).toLowerCase()}</p>
+          <p className="bajada">{perfil.descripcion}</p>
+          {perfil.epoca === 'historico' ? (
+            <p className="nota">Figura histórica: se ubica por las posiciones de su época, en {ubicados} de 12 ejes. En el resto no tenía posición porque esos temas no se discutían.</p>
+          ) : null}
+          {perfil.epoca !== 'historico' && ubicados < 12 ? (
+            <p className="nota">Se ubica en {ubicados} de 12 ejes: en el resto no tiene una posición definida.</p>
+          ) : null}
+          <div className="perfil-acciones">
+            <button type="button" className="boton boton-amarillo" onClick={() => navigate(`/comparar/${perfil.id}`)}>Comparar con otro perfil</button>
+            {conVos ? null : <button type="button" className="boton boton-secundario" onClick={() => navigate('/test')}>Hacer el test</button>}
+          </div>
+        </div>
+        {conVos ? (
+          <aside className="perfil-vos">
+            <h2>Vos y {perfil.nombre}</h2>
+            <p className="porcentaje">{conVos.porcentaje} %</p>
+            <p>Coinciden en {conVos.coinciden.map((e) => nombreEje[e]).join(' y ')}; difieren en {conVos.difieren.map((e) => nombreEje[e]).join(' y ')}.</p>
+          </aside>
+        ) : null}
+      </header>
+
+      <div className="dos-columnas">
+        <div>
+          <h2>Sus 12 ejes</h2>
+          <Ejes12 vector={perfil.vector} otro={usuario} />
+          {usuario ? (
+            <p className="leyenda-puntos"><span><i className="perfil" />{perfil.nombre}</span><span><i className="vos" />Vos</span></p>
+          ) : null}
+        </div>
+        <div>
+          <h2>Compás</h2>
+          <Compas marcas={marcas} partidos={partidos} centro={centro} />
         </div>
       </div>
-      <p className="bajada">{perfil.descripcion}</p>
-      {perfil.epoca === 'historico' ? (
-        <p className="nota">Figura histórica: se ubica por las posiciones de su época, en {ubicados} de 12 ejes. En el resto no tenía posición porque esos temas no se discutían.</p>
-      ) : null}
 
-      {conVos ? (
-        <div className="perfil-comparar">
-          <h2>Vos y {perfil.nombre}</h2>
-          <div className="afinidad-cabeza"><span>Afinidad con tu resultado</span><strong>{conVos.porcentaje} %</strong></div>
-          <div className="afinidad-barra"><div style={{ width: `${conVos.porcentaje}%` }} /></div>
-          <p className="nota">Coinciden en {conVos.coinciden.map((e) => nombreEje[e]).join(' y ')}; difieren en {conVos.difieren.map((e) => nombreEje[e]).join(' y ')}. Abajo, tu punto aparece como un círculo vacío.</p>
-        </div>
-      ) : null}
-
-      <h2>Sus 12 ejes</h2>
-      {usuario ? (
-        <p className="leyenda-puntos"><span><i />{perfil.nombre}</span><span><i className="lp-otro" />Vos</span></p>
-      ) : null}
-      <Ejes12 vector={perfil.vector} otro={usuario} />
-
-      <h2>Compás</h2>
-      <Compas usuario={posicionCompas(perfil.vector)} partidos={partidos} centro={centro} rotulo={perfil.nombre} otro={usuario ? { punto: posicionCompas(usuario), rotulo: 'Vos' } : null} />
-
-      <h2>Personalidades más cercanas</h2>
-      <ol className="lista">{cercanosReferentes.map((fila) => <Cercano key={fila.perfil.id} fila={fila} />)}</ol>
-      <h3>Partido más cercano</h3>
-      <ol className="lista"><Cercano fila={partidoCercano} /></ol>
+      <h2>Los más cercanos</h2>
+      <ul className="retratos">
+        {[...cercanosReferentes, partidoCercano].map((fila) => (
+          <Retrato
+            key={fila.perfil.id}
+            perfil={fila.perfil}
+            detalle={fila.perfil.tipo === 'partido' ? 'Partido más cercano' : etiqueta(fila.perfil.vector, ejes)}
+            extra={`${fila.porcentaje} % de afinidad`}
+          />
+        ))}
+      </ul>
 
       {nota ? (
         <>
           <h2>De dónde sale esta ubicación</h2>
-          <p className="nota">{nota} La ubicación es una estimación en revisión.</p>
+          <p className="perfil-fuente">{nota} La ubicación es una estimación en revisión.</p>
         </>
       ) : null}
-
-      <div className="acciones">
-        <button type="button" className="principal" onClick={() => navigate('/test')}>Hacer el test</button>
-        <button type="button" onClick={() => navigate(`/comparar/${perfil.id}`)}>Comparar con otro perfil</button>
-        <button type="button" onClick={() => navigate('/')}>Volver al inicio</button>
-      </div>
     </section>
   );
 }

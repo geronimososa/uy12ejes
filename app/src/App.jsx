@@ -225,16 +225,16 @@ export default function App() {
       <Routes>
         <Route
           path="/"
-          element={<Inicio onComenzar={() => ir('/test')} onNavegar={navegar} enCurso={enCurso} onContinuar={() => ir('/test/preguntas')} />}
+          element={<Inicio onComenzar={() => ir('/test')} onNavegar={navegar} enCurso={enCurso} onContinuar={() => ir('/test/preguntas')} onVerResultado={() => ir('/resultado')} posiciones={posiciones} />}
         />
         <Route
           path="/test"
-          element={<main className="contenedor"><Formato onEmpezar={empezar} onVolver={() => ir('/')} enCurso={enCurso} onContinuar={() => ir('/test/preguntas')} /></main>}
+          element={<main className="contenedor ancho"><Formato onEmpezar={empezar} onVolver={() => ir('/')} enCurso={enCurso} onContinuar={() => ir('/test/preguntas')} /></main>}
         />
         <Route
           path="/test/preguntas"
           element={!test ? <Navigate to="/test" replace /> : (
-            <main className="contenedor">
+            <main className="contenedor ancho">
               {test.etapa === 'preguntas' ? (
                 <Pregunta
                   afirmacion={test.orden[test.indice]}
@@ -260,7 +260,7 @@ export default function App() {
         <Route
           path="/resultado"
           element={posiciones ? (
-            <main className="contenedor">
+            <main className="contenedor ancho">
               <Resultado
                 posiciones={posiciones}
                 respuestas={respuestasFinales}
@@ -271,9 +271,9 @@ export default function App() {
             </main>
           ) : <Navigate to="/" replace />}
         />
-        <Route path="/r/:codigo" element={<main className="contenedor"><ResultadoCompartido /></main>} />
-        <Route path="/perfil/:id" element={<main className="contenedor"><Suspense fallback={<p className="nota">Cargando...</p>}><Perfil usuario={posiciones} /></Suspense></main>} />
-        <Route path="/comparar/:a?/:b?" element={<main className="contenedor"><Suspense fallback={<p className="nota">Cargando...</p>}><Comparar /></Suspense></main>} />
+        <Route path="/r/:codigo" element={<main className="contenedor ancho"><ResultadoCompartido /></main>} />
+        <Route path="/perfil/:id" element={<main className="contenedor ancho"><Suspense fallback={<p className="nota">Cargando...</p>}><Perfil usuario={posiciones} /></Suspense></main>} />
+        <Route path="/comparar/:a?/:b?" element={<main className="contenedor ancho"><Suspense fallback={<p className="nota">Cargando...</p>}><Comparar /></Suspense></main>} />
         <Route path="/personalidades" element={<Personalidades />} />
         <Route path="/ideologias" element={<PaginaIdeologias />} />
         <Route path="/partidos" element={<Partidos />} />

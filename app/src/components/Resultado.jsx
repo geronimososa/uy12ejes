@@ -6,9 +6,12 @@ import afirmaciones from '../data/afirmaciones.json';
 import { AFINIDAD_HISTORICA_MINIMA, RESPUESTAS, figuraHistorica, rankear, valorHaciaB } from '../logic/calculo.js';
 import { centroUruguayo, etiqueta, lecturaUruguaya, posicionCompas } from '../logic/compas.js';
 import { codificar } from '../logic/enlace.js';
+import { useConteo, useVisible } from '../logic/movimiento.js';
 import { ventana } from '../logic/overton.js';
 import BarraEje from './BarraEje.jsx';
 import Compas from './Compas.jsx';
+import CarruselTarjetas from './CarruselTarjetas.jsx';
+import PapeletaResultado from './PapeletaResultado.jsx';
 import TarjetaResultado from './TarjetaResultado.jsx';
 import { AVISO_ACTUALIZACION } from '../data/actualizacion.js';
 import CompartirImagen from './CompartirImagen.jsx';
@@ -44,14 +47,17 @@ function motivosDe(eje, posicion, respuestas) {
 }
 
 function Afinidad({ fila }) {
+  const [ref, visible] = useVisible({ umbral: 0.3 });
+  const porcentaje = useConteo(fila.porcentaje, visible);
+
   return (
-    <li className="afinidad">
+    <li className="afinidad" ref={ref}>
       <div className="afinidad-cabeza">
         {fila.perfil.tipo !== 'ideologia' ? <Foto perfil={fila.perfil} tamano={40} /> : null}
         <Link className="enlace-perfil" to={`/perfil/${fila.perfil.id}`}>{fila.perfil.nombre}</Link>
-        <span>{fila.porcentaje} %</span>
+        <span className="afinidad-porcentaje">{porcentaje} %</span>
       </div>
-      <div className="afinidad-barra"><div style={{ width: `${fila.porcentaje}%` }} /></div>
+      <div className="afinidad-barra"><div style={{ transform: `scaleX(${visible ? fila.porcentaje / 100 : 0})` }} /></div>
       <p>{fila.perfil.descripcion}</p>
       <p className="detalle">
         Coinciden en {fila.coinciden.map((e) => nombreEje[e]).join(' y ')}; difieren en {fila.difieren.map((e) => nombreEje[e]).join(' y ')}.
@@ -96,30 +102,55 @@ export default function Resultado({ posiciones, respuestas = null, faltantes = 0
 
   return (
     <section className="resultado">
-      <p className="sobretitulo">{compartido ? "Resultado compartido" : "Tu resultado"}</p>
-      <h1>{etiqueta(posiciones, ejes)}</h1>
-      <p className="bajada">
-        Respecto al centro político uruguayo, estás <strong>{lecturaUruguaya(yo, centro)}</strong>.
-      </p>
-      {!compartido && faltantes > 0 ? (
-        <div className="aviso-rapido">
-          <p>Hiciste la versión rápida: tu resultado puede moverse algunos puntos. Para más precisión, respondé las {faltantes} afirmaciones que faltan; las que ya contestaste se mantienen.</p>
-          <button type="button" className="boton boton-amarillo" onClick={onContinuar}>Seguir con las {faltantes} que faltan</button>
+      <header className="resultado-cabecera">
+        <div>
+          <p className="sobretitulo">{compartido ? "Resultado compartido" : "Tu resultado"}</p>
+          <h1>{etiqueta(posiciones, ejes)}</h1>
+          <p className="bajada">
+            Respecto al centro político uruguayo, estás <strong>{lecturaUruguaya(yo, centro)}</strong>.
+          </p>
         </div>
-      ) : null}
+        {!compartido && faltantes > 0 ? (
+          <div className="aviso-rapido">
+            <p>Hiciste la versión rápida: tu resultado puede moverse algunos puntos. Para más precisión, respondé las {faltantes} afirmaciones que faltan; las que ya contestaste se mantienen.</p>
+            <button type="button" className="boton boton-amarillo" onClick={onContinuar}>Seguir con las {faltantes} que faltan</button>
+          </div>
+        ) : null}
+      </header>
 
       <div className="resultado-destacado">
         <div className="destacado-tarjeta">
-          <div ref={tarjetaRef} className="tarjeta-captura">
-            <TarjetaResultado
-              etiqueta={etiqueta(posiciones, ejes)}
-              referentes={rankingReferentes.slice(0, 4)}
-              partidos={rankingPartidos.slice(0, 3)}
-              ideologia={rankingIdeologias[0]}
-              historica={historica}
-              posiciones={posiciones}
-            />
-          </div>
+          <CarruselTarjetas
+            objetivo={tarjetaRef}
+            tarjetas={[
+              {
+                id: 'completa',
+                nombre: 'Completa',
+                contenido: (
+                  <TarjetaResultado
+                    etiqueta={etiqueta(posiciones, ejes)}
+                    referentes={rankingReferentes.slice(0, 4)}
+                    partidos={rankingPartidos.slice(0, 3)}
+                    ideologia={rankingIdeologias[0]}
+                    historica={historica}
+                    posiciones={posiciones}
+                  />
+                ),
+              },
+              {
+                id: 'papeleta',
+                nombre: 'Papeleta',
+                contenido: (
+                  <PapeletaResultado
+                    etiqueta={etiqueta(posiciones, ejes)}
+                    principal={mejor}
+                    partidos={rankingPartidos.slice(0, 3)}
+                    ideologia={rankingIdeologias[0]}
+                  />
+                ),
+              },
+            ]}
+          />
           <CompartirImagen objetivo={tarjetaRef} />
           <div className="compartir-imagen compartir-enlaces">
             <button type="button" className="boton boton-secundario" onClick={copiar}>Copiar enlace</button>
@@ -134,7 +165,7 @@ export default function Resultado({ posiciones, respuestas = null, faltantes = 0
         </div>
         <div className="destacado-compas">
           <h2>Compás</h2>
-          <Compas usuario={yo} partidos={partidos} centro={centro} />
+          <Compas marcas={[{ clase: 'vos', rotulo: 'Vos', punto: yo }]} partidos={partidos} centro={centro} />
         </div>
       </div>
 
@@ -155,12 +186,12 @@ export default function Resultado({ posiciones, respuestas = null, faltantes = 0
           </button>
         ))}
       </div>
-      <div className="panel" role="tabpanel" id={`panel-${activa}`} aria-labelledby={`pestana-${activa}`}>
+      <div className="panel" key={activa} role="tabpanel" id={`panel-${activa}`} aria-labelledby={`pestana-${activa}`}>
         {bloques[activa]}
       </div>
 
       <div className="acciones">
-        <button type="button" className="principal" onClick={onReiniciar}>{compartido ? "Hacer mi propio test" : "Hacer el test de nuevo"}</button>
+        <button type="button" className="boton boton-amarillo" onClick={onReiniciar}>{compartido ? "Hacer mi propio test" : "Hacer el test de nuevo"}</button>
       </div>
 
       <h2>Nota metodológica</h2>

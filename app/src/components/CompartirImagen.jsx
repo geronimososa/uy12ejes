@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { toBlob } from 'html-to-image';
+import { tintesListos } from '../logic/duotono.js';
 
 const NOMBRE = 'uy12ejes-resultado.png';
 
 async function generar(nodo) {
+  await tintesListos();
+  await new Promise((listo) => setTimeout(listo, 60));
   return toBlob(nodo, { pixelRatio: 2, cacheBust: true });
 }
 

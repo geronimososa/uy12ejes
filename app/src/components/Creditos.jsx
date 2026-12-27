@@ -12,7 +12,7 @@ export default function Creditos() {
       <p className="sobretitulo">Créditos</p>
       <h1>Imágenes</h1>
       <p className="bajada">
-        La mayoría de las fotos y logos vienen de Wikimedia Commons y se usan bajo licencias libres (dominio público, CC0, CC BY o CC BY-SA); algunas fueron aportadas al sitio y se indican como tales. Las recortamos y achicamos para mostrarlas en círculo; los derechos siguen siendo de sus autores según cada licencia.
+        La mayoría de las fotos y logos vienen de Wikimedia Commons y se usan bajo licencias libres (dominio público, CC0, CC BY o CC BY-SA); algunas fueron aportadas al sitio y se indican como tales. Las recortamos y achicamos, y en algunas partes del sitio las mostramos en blanco y negro o teñidas de un color; los derechos siguen siendo de sus autores según cada licencia.
       </p>
       <ul className="lista-creditos">
         {conImagen.filter((p) => fotos[p.id]).map((p) => {

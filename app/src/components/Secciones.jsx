@@ -4,8 +4,8 @@ import ejes from '../data/ejes.json';
 import perfiles from '../data/perfiles.json';
 import { etiqueta } from '../logic/compas.js';
 import { PAGINAS, aplicarMeta } from '../logic/metaPerfil.js';
-import Foto from './Foto.jsx';
 import Ideologias from './Ideologias.jsx';
+import Retrato from './Retrato.jsx';
 
 export const partidos = perfiles.filter((p) => p.tipo === 'partido');
 export const referentes = perfiles.filter((p) => p.tipo === 'referente');
@@ -27,30 +27,9 @@ function usarPagina(clave) {
   }, [clave]);
 }
 
-export function TarjetaPerfil({ perfil, extra }) {
-  const ubicados = Object.values(perfil.vector).filter((v) => v !== null).length;
-  return (
-    <li>
-      <Link className="tarjeta-perfil" to={`/perfil/${perfil.id}`}>
-        <div className="tarjeta-perfil-cabeza">
-          <Foto perfil={perfil} tamano={52} />
-          <strong>{perfil.nombre}</strong>
-        </div>
-        <span className="tarjeta-region">{etiqueta(perfil.vector, ejes)}</span>
-        <p>{perfil.descripcion}</p>
-        {ubicados < 12 ? (
-          <p className="tarjeta-nota">Ubicado en {ubicados} de 12 ejes: en el resto no tenía posición en su época.</p>
-        ) : null}
-        {extra ? <p className="tarjeta-extra">{extra}</p> : null}
-      </Link>
-    </li>
-  );
-}
-
-function Cabecera({ sobretitulo, titulo, bajada }) {
+function Cabecera({ titulo, bajada }) {
   return (
     <header className="pagina-cabeza">
-      <p className="sobretitulo">{sobretitulo}</p>
       <h1>{titulo}</h1>
       <p className="bajada">{bajada}</p>
     </header>
@@ -59,9 +38,9 @@ function Cabecera({ sobretitulo, titulo, bajada }) {
 
 function Invitacion() {
   return (
-    <aside className="invitacion">
-      <p>¿Con quién de esta lista coincidís más?</p>
-      <Link className="boton boton-amarillo" to="/test">Hacer el test <span aria-hidden="true">→</span></Link>
+    <aside className="cierre-franja">
+      <h2>¿Con quién de esta lista coincidís más?</h2>
+      <Link className="boton boton-amarillo" to="/test">Hacer el test</Link>
     </aside>
   );
 }
@@ -71,7 +50,6 @@ export function Personalidades() {
   return (
     <main className="contenedor pagina">
       <Cabecera
-        sobretitulo="Personalidades"
         titulo={`${referentes.length} referentes de la política uruguaya`}
         bajada="Agrupados por partido. Las figuras históricas se ubican por las posiciones de su época."
       />
@@ -82,9 +60,9 @@ export function Personalidades() {
       </nav>
       {GRUPOS.map((g) => (
         <section key={g.id} className="grupo" id={`grupo-${g.id}`}>
-          <h2 className="subtitulo-grupo">{g.nombre} <span className="cantidad">{g.miembros.length}</span></h2>
-          <ul className="grilla">
-            {g.miembros.map((r) => <TarjetaPerfil key={r.id} perfil={r} />)}
+          <h2>{g.nombre}</h2>
+          <ul className="retratos">
+            {g.miembros.map((r) => <Retrato key={r.id} perfil={r} detalle={etiqueta(r.vector, ejes)} />)}
           </ul>
         </section>
       ))}
@@ -98,9 +76,8 @@ export function PaginaIdeologias() {
   return (
     <main className="contenedor pagina">
       <Cabecera
-        sobretitulo="Ideologías"
         titulo="Ideologías por espectro"
-        bajada="Tradiciones uruguayas y corrientes universales, ubicadas en el compás con las mismas 120 afirmaciones del test."
+        bajada={`${ideologias.length} tradiciones uruguayas y corrientes universales, ubicadas con las mismas 120 afirmaciones del test.`}
       />
       <Ideologias ideologias={ideologias} />
       <Invitacion />
@@ -113,13 +90,12 @@ export function Partidos() {
   return (
     <main className="contenedor pagina">
       <Cabecera
-        sobretitulo="Partidos políticos"
         titulo="Los partidos con bancas en Diputados"
         bajada="Legislatura 2025-2030. Cada partido se ubica respondiendo el mismo test a partir de sus votos, su programa y las declaraciones de sus dirigentes."
       />
-      <ul className="grilla">
+      <ul className="retratos">
         {partidosPorBancas.map((p) => (
-          <TarjetaPerfil key={p.id} perfil={p} extra={`${p.bancas} ${p.bancas === 1 ? 'banca' : 'bancas'} de 99`} />
+          <Retrato key={p.id} perfil={p} detalle={etiqueta(p.vector, ejes)} extra={`${p.bancas} ${p.bancas === 1 ? 'banca' : 'bancas'} de 99`} />
         ))}
       </ul>
       <p className="nota">¿Querés ver dos partidos frente a frente? <Link to="/comparar">Comparalos eje por eje</Link>.</p>

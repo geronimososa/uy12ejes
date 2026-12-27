@@ -8,9 +8,9 @@ export function textoPolo(eje, valor) {
   return Math.abs(valor - 50) < 10 ? 'Centro' : polo.nombre;
 }
 
-export default function Ejes12({ vector, otro = null, texto }) {
+export default function Ejes12({ vector, otro = null, claseOtro = 'vos', texto }) {
   return (
-    <ul className="perfil-12 perfil-12-pagina">
+    <ul className="perfil-12">
       {ejes.map((eje) => {
         const valor = vector[eje.id];
         const polo = poloDominante(eje, valor);
@@ -19,8 +19,8 @@ export default function Ejes12({ vector, otro = null, texto }) {
           <li key={eje.id}>
             <span className="perfil-12-nombre">{eje.nombre}</span>
             <span className="perfil-12-barra">
-              {tieneDato(valorOtro) ? <span className="perfil-12-punto perfil-12-otro" style={{ left: `${valorOtro}%` }} /> : null}
-              {polo ? <span className={`perfil-12-punto lado-${polo.lado.toLowerCase()}`} style={{ left: `${valor}%` }} /> : null}
+              {tieneDato(valorOtro) ? <span className={`perfil-12-punto ${claseOtro}`} style={{ left: `${valorOtro}%` }} /> : null}
+              {polo ? <span className="perfil-12-punto perfil" style={{ left: `${valor}%` }} /> : null}
             </span>
             <span className="perfil-12-polo">{texto ? texto(eje) : textoPolo(eje, valor)}</span>
           </li>

@@ -36,15 +36,13 @@ function Selector({ etiquetaTexto, valor, onCambiar }) {
   );
 }
 
-function Cabeza({ perfil, clase }) {
+function Cara({ perfil, clase }) {
   return (
-    <div className="comparar-cabeza">
-      {perfil.tipo !== 'ideologia' ? <Foto perfil={perfil} tamano={48} diferida={false} /> : null}
-      <div>
-        <Link className="enlace-perfil" to={`/perfil/${perfil.id}`}><i className={clase} />{perfil.nombre}</Link>
-        <span className="tarjeta-region">{etiqueta(perfil.vector, ejes)}</span>
-      </div>
-    </div>
+    <Link className="comparar-cara" to={`/perfil/${perfil.id}`}>
+      {perfil.tipo !== 'ideologia' ? <Foto perfil={perfil} tamano={192} diferida={false} /> : null}
+      <strong><i className={clase} />{perfil.nombre}</strong>
+      <span>{etiqueta(perfil.vector, ejes)}</span>
+    </Link>
   );
 }
 
@@ -70,10 +68,11 @@ export default function Comparar() {
   const valor = (perfil, eje) => (tieneDato(perfil.vector[eje.id]) ? Math.round(perfil.vector[eje.id]) : '–');
 
   return (
-    <section className="resultado perfil">
-      <p className="sobretitulo">Comparar</p>
-      <h1>Dos perfiles, eje por eje</h1>
-      <p className="bajada">Elegí dos partidos, personalidades o ideologías para ver en qué se parecen y en qué no.</p>
+    <section className="perfil">
+      <header className="pagina-cabeza">
+        <h1>Dos perfiles, eje por eje</h1>
+        <p className="bajada">Elegí dos partidos, personalidades o ideologías para ver en qué se parecen y en qué no.</p>
+      </header>
       <div className="selectores">
         <Selector etiquetaTexto="Primer perfil" valor={perfilA?.id} onCambiar={(id) => elegir(id, perfilB?.id)} />
         <Selector etiquetaTexto="Segundo perfil" valor={perfilB?.id} onCambiar={(id) => elegir(perfilA?.id, id)} />
@@ -82,38 +81,39 @@ export default function Comparar() {
 
       {comparacion ? (
         <>
-          <div className="comparar-perfiles">
-            <Cabeza perfil={perfilA} clase="lp-principal" />
-            <Cabeza perfil={perfilB} clase="lp-otro" />
-          </div>
-          <div className="perfil-comparar">
-            <div className="afinidad-cabeza"><span>Afinidad entre ambos</span><strong>{comparacion.porcentaje} %</strong></div>
-            <div className="afinidad-barra"><div style={{ width: `${comparacion.porcentaje}%` }} /></div>
-            <p className="nota">
-              Coinciden en {comparacion.coinciden.map((e) => nombreEje[e]).join(' y ')}; difieren en {comparacion.difieren.map((e) => nombreEje[e]).join(' y ')}.
-              {comparacion.ejesComparados < 12 ? ` Comparados en ${comparacion.ejesComparados} de 12 ejes.` : ''}
-            </p>
+          <div className="comparar-frente">
+            <Cara perfil={perfilA} clase="perfil" />
+            <div className="comparar-afinidad">
+              <p className="porcentaje">{comparacion.porcentaje} %</p>
+              <p><strong>de afinidad</strong></p>
+              <p>
+                Coinciden en {comparacion.coinciden.map((e) => nombreEje[e]).join(' y ')}; difieren en {comparacion.difieren.map((e) => nombreEje[e]).join(' y ')}.
+                {comparacion.ejesComparados < 12 ? ` Comparados en ${comparacion.ejesComparados} de 12 ejes.` : ''}
+              </p>
+            </div>
+            <Cara perfil={perfilB} clase="otro" />
           </div>
 
-          <h2>Los 12 ejes</h2>
-          <p className="leyenda-puntos"><span><i className="lp-principal" />{perfilA.nombre}</span><span><i className="lp-otro" />{perfilB.nombre}</span></p>
-          <Ejes12 vector={perfilA.vector} otro={perfilB.vector} texto={(eje) => `${valor(perfilA, eje)} · ${valor(perfilB, eje)}`} />
-
-          <h2>Compás</h2>
-          <Compas
-            usuario={posicionCompas(perfilA.vector)}
-            partidos={partidos}
-            centro={centro}
-            rotulo={perfilA.nombre}
-            otro={{ punto: posicionCompas(perfilB.vector), rotulo: perfilB.nombre }}
-          />
+          <div className="dos-columnas">
+            <div>
+              <h2>Los 12 ejes</h2>
+              <Ejes12 vector={perfilA.vector} otro={perfilB.vector} claseOtro="otro" texto={(eje) => `${valor(perfilA, eje)} y ${valor(perfilB, eje)}`} />
+              <p className="leyenda-puntos"><span><i className="perfil" />{perfilA.nombre}</span><span><i className="otro" />{perfilB.nombre}</span></p>
+            </div>
+            <div>
+              <h2>Compás</h2>
+              <Compas
+                marcas={[
+                  { clase: 'perfil', rotulo: perfilA.nombre, punto: posicionCompas(perfilA.vector) },
+                  { clase: 'otro', rotulo: perfilB.nombre, punto: posicionCompas(perfilB.vector) },
+                ]}
+                partidos={partidos}
+                centro={centro}
+              />
+            </div>
+          </div>
         </>
       ) : null}
-
-      <div className="acciones">
-        <button type="button" className="principal" onClick={() => navigate('/test')}>Hacer el test</button>
-        <button type="button" onClick={() => navigate('/')}>Volver al inicio</button>
-      </div>
     </section>
   );
 }
